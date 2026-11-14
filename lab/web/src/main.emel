@@ -22,9 +22,18 @@ fn main() {
     image: "ubuntu-24.04",
     network: Static(address: "192.168.0.43/24", gateway: "192.168.0.1", dns: ["192.168.0.1"]),
   )
+  probe = Proxmox.Vm(
+    name: "gitops-b",
+    cpu: 1,
+    memory_mib: 1024,
+    disk_gib: 10,
+    image: "ubuntu-24.04",
+    network: Static(address: "192.168.0.44/24", gateway: "192.168.0.1", dns: ["192.168.0.1"]),
+  )
   with SystemConsole {
     Mamela.empty()
       |> Proxmox.vm(site, web)
+      |> Proxmox.vm(site, probe)
       |> Mamela.package(Proxmox.node(web), "nginx")
       |> Mamela.service(Proxmox.node(web), "nginx", True, True)
       |> Mamela.print
