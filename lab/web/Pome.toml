@@ -9,8 +9,3 @@ target = "wasm"
 [dependencies]
 "github.com/ieyoukan/mamela/pome/mamela" = "v0.3.0"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.2.0"
-
-# 公開前の Pome は、Control Plane のホストの絶対パスで指す（mamelacd の評価は何も取りに行かない）。
-[replace]
-"github.com/ieyoukan/mamela/pome/mamela" = { path = "/var/lib/mamela/pomes/mamela" }
-"github.com/ieyoukan/mamela-proxmox/pome" = { path = "/var/lib/mamela/pomes/proxmox" }
