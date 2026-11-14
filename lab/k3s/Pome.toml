@@ -1,0 +1,18 @@
+[pome]
+name = "github.com/ieyoukan/home-infra-mamela/lab/k3s"
+version = "0.1.0"
+emela = "0.27.0"
+
+[build]
+target = "wasm"
+
+[dependencies]
+"github.com/ieyoukan/mamela/pome/mamela" = "v0.3.0"
+"github.com/ieyoukan/mamela/pome/k3s" = "v0.1.0"
+"github.com/ieyoukan/mamela-proxmox/pome" = "v0.2.0"
+
+# 公開前の Pome は、Control Plane のホストの絶対パスで指す（mamelacd の評価は何も取りに行かない）。
+[replace]
+"github.com/ieyoukan/mamela/pome/mamela" = { path = "/var/lib/mamela/pomes/mamela" }
+"github.com/ieyoukan/mamela/pome/k3s" = { path = "/var/lib/mamela/pomes/k3s" }
+"github.com/ieyoukan/mamela-proxmox/pome" = { path = "/var/lib/mamela/pomes/proxmox" }

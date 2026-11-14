@@ -1,0 +1,7 @@
+# 秘密と state は置かない
+*.tfstate
+*.tfstate.*
+*.tfvars
+.env
+*token*
+.DS_Store
