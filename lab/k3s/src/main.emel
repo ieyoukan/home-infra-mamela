@@ -61,7 +61,7 @@ fn infrastructure() -> Mamela.Graph {
   agent1 = Vm(
     name: "k3s-s-agent-1",
     cpu: 2,
-    memory_mib: 1536,
+    memory_mib: 2048,
     disk_gib: 20,
     image: "ubuntu-24.04",
     network: lan("192.168.0.41/24"),
@@ -69,7 +69,7 @@ fn infrastructure() -> Mamela.Graph {
   agent2 = Vm(
     name: "k3s-s-agent-2",
     cpu: 2,
-    memory_mib: 1536,
+    memory_mib: 2048,
     disk_gib: 20,
     image: "ubuntu-24.04",
     network: lan("192.168.0.42/24"),
