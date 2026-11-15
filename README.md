@@ -8,3 +8,4 @@
 - 宣言から消した物の削除は、push では承認されない。status に出る `mamela approve <digest>` を、Control Plane のホストで実行すると削除される（ADR 0013）。
 - 既存の Terraform の管理（`home-infra`）は、ここには移していない。Mamela の境界の外にあるため。
 
+
