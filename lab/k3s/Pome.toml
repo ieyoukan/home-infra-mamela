@@ -8,9 +8,5 @@ target = "wasm"
 
 [dependencies]
 "github.com/ieyoukan/mamela/pome/mamela" = "v0.3.0"
-"github.com/ieyoukan/mamela/pome/k3s" = "v0.1.0"
+"github.com/ieyoukan/mamela/pome/k3s" = "v0.1.1"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.2.0"
-
-# 一時: K3s Pome 0.2.0 を公開する前に、実機で確かめる（確かめたら外して 0.2.0 にする）
-[replace]
-"github.com/ieyoukan/mamela/pome/k3s" = { path = "/var/lib/mamela/pomes/k3s-next" }
