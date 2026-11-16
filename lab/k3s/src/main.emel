@@ -67,14 +67,25 @@ fn infrastructure() -> Mamela.Graph {
     image: "ubuntu-24.04",
     network: lan("192.168.0.41/24"),
   )
+  agent2 = Vm(
+    name: "k3s-s-agent-2",
+    cpu: 2,
+    memory_mib: 2048,
+    disk_gib: 20,
+    image: "ubuntu-24.04",
+    network: lan("192.168.0.42/24"),
+  )
 
   Mamela.empty()
     |> Proxmox.vm(site, server)
     |> Proxmox.vm(site, agent1)
+    |> Proxmox.vm(site, agent2)
     |> K3s.server(Proxmox.node(server), K3S_VERSION, K3S_SHA256)
     |> K3s.agent(Proxmox.node(agent1), Proxmox.node(server), K3S_VERSION, K3S_SHA256)
+    |> K3s.agent(Proxmox.node(agent2), Proxmox.node(server), K3S_VERSION, K3S_SHA256)
     |> Mamela.service(Proxmox.node(server), "k3s", True, True)
     |> Mamela.service(Proxmox.node(agent1), "k3s", True, True)
+    |> Mamela.service(Proxmox.node(agent2), "k3s", True, True)
     |> K3s.manifest(Proxmox.node(server), "argocd", ARGOCD)
 }
 
