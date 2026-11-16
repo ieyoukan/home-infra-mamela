@@ -10,3 +10,7 @@ target = "wasm"
 "github.com/ieyoukan/mamela/pome/mamela" = "v0.3.0"
 "github.com/ieyoukan/mamela/pome/k3s" = "v0.1.1"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.2.0"
+
+# 一時: Mamela Pome に Mamela.mamelet を足した版を公開する前に、実機で確かめる（確かめたら外して公開した版にする）
+[replace]
+"github.com/ieyoukan/mamela/pome/mamela" = { path = "/var/lib/mamela/pomes/mamela-next" }
