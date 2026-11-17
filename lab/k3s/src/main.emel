@@ -8,8 +8,8 @@ const K3S_VERSION = "v1.37.2+k3s1"
 const K3S_SHA256 = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda"
 
 ## 各ノードの mamelet の版（Control Plane が配る binary の sha256）。変えると、ノードごとに 1 台ずつ更新する。
-const MAMELET_VERSION = "0.9.1"
-const MAMELET_SHA256 = "e61d76b567d9c32969f7ebd6edbb7d0f586262bc03bcf8914b92765f1975f5d5"
+const MAMELET_VERSION = "0.9.2"
+const MAMELET_SHA256 = "033aa27b6d313ca3233ee68f7e003d27dead329b9a5149996916b5e942323de0"
 
 ## ArgoCD。k3s 組み込みの Helm コントローラーが、このチャートを入れる（Mamela は kubectl も Helm も
 ## 動かさない）。メモリが少ない検証環境なので Dex と通知は入れない。画面は http で、server ノードの
