@@ -9,7 +9,7 @@ const K3S_SHA256 = "265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575ed
 
 ## 各ノードの mamelet の版（Control Plane が配る binary の sha256）。変えると、ノードごとに 1 台ずつ更新する。
 const MAMELET_VERSION = "0.10.0"
-const MAMELET_SHA256 = "5cac9dbf431477506bbbc3345244882cbc4763901fca8cea30e6ccc648c67320"
+const MAMELET_SHA256 = "3923592a3e78a672e9f36ef7215a123336aabb275fc890526a52cd6623e03261"
 
 ## ArgoCD。k3s 組み込みの Helm コントローラーが、このチャートを入れる（Mamela は kubectl も Helm も
 ## 動かさない）。メモリが少ない検証環境なので Dex と通知は入れない。画面は http で、server ノードの
@@ -143,7 +143,7 @@ fn infrastructure() -> Mamela.Graph {
     |> Mamela.mamelet(Proxmox.node(server), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent1), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent2), MAMELET_VERSION, MAMELET_SHA256)
-    |> node_exporter(Proxmox.node(agent2))
+    # |> node_exporter(Proxmox.node(agent2)) 一時: mamelet を直した版にしてから戻す
     |> Mamela.user_with(
       Proxmox.node(agent2),
       Mamela.User(
