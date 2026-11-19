@@ -44,6 +44,55 @@ fn lan(address: String) -> Mamela.Network {
   Static(address:, gateway: "192.168.0.1", dns: ["192.168.0.1"])
 }
 
+## linux 拡張（Mamela 0.4.0）の検証。node_exporter を、ダウンロード（sha256 で固定）・ユーザー・
+## unit のファイル・サービスの組み合わせで入れる（community-scripts のような「レシピ」を Pome の関数で書く例）。
+const NODE_EXPORTER_URL = "https://github.com/prometheus/node_exporter/releases/download/v1.13.0/node_exporter-1.13.0.linux-amd64.tar.gz"
+const NODE_EXPORTER_SHA256 = "f6a6c72ee04fd6537efede3900ea45385eeade513c99de60d607d4b1611f8e6e"
+const NODE_EXPORTER_UNIT = """
+[Unit]
+Description=Prometheus node exporter (declared by Mamela)
+After=network-online.target
+
+[Service]
+User=node-exporter
+ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+"""
+
+## 検証用のユーザーの公開鍵（秘密鍵は検証のあと捨てる）。
+const TEST_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILpU/6QNoixa2s1NN8gFM5ucc2qk2/qumPuobIwCBH10 mamela-lab-test"
+
+## Caddy の APT リポジトリ（ソースと鍵だけ。パッケージはまだ入れない）。
+const CADDY_KEY_SHA256 = "783dfee04b19e851a928cd87b34710213ebbe7628f98d9f34595ab83be578c00"
+
+fn node_exporter(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
+  graph
+    |> Mamela.user_with(node, Mamela.User(system: True, ..Mamela.user_of("node-exporter")))
+    |> Mamela.artifact_with(
+      node,
+      Mamela.Artifact(
+        extract: "node_exporter-1.13.0.linux-amd64/node_exporter",
+        restart: ["node-exporter"],
+        ..Mamela.artifact_of(
+          "/usr/local/bin/node_exporter",
+          NODE_EXPORTER_URL,
+          NODE_EXPORTER_SHA256,
+        ),
+      ),
+    )
+    |> Mamela.file_with(
+      node,
+      Mamela.File(
+        restart: ["node-exporter"],
+        ..Mamela.file_of("/etc/systemd/system/node-exporter.service", NODE_EXPORTER_UNIT),
+      ),
+    )
+    |> Mamela.service(node, "node-exporter", True, True)
+}
+
 fn infrastructure() -> Mamela.Graph {
   site = Site(
     node: "mochi",
@@ -94,6 +143,24 @@ fn infrastructure() -> Mamela.Graph {
     |> Mamela.mamelet(Proxmox.node(server), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent1), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent2), MAMELET_VERSION, MAMELET_SHA256)
+    |> node_exporter(Proxmox.node(agent2))
+    |> Mamela.user_with(
+      Proxmox.node(agent2),
+      Mamela.User(
+        groups: ["adm"],
+        authorized_keys: Some([TEST_KEY]),
+        ..Mamela.user_of("mamela-test"),
+      ),
+    )
+    |> Mamela.apt_repo(
+      Proxmox.node(agent2),
+      "caddy",
+      "https://dl.cloudsmith.io/public/caddy/stable/deb/debian",
+      "any-version",
+      ["main"],
+      "https://dl.cloudsmith.io/public/caddy/stable/gpg.key",
+      CADDY_KEY_SHA256,
+    )
 }
 
 fn main() {
