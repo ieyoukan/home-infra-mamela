@@ -3,9 +3,6 @@ import Std.Console.{SystemConsole}
 import Mamela.{Static}
 import Proxmox
 
-const MAMELET_VERSION = "0.10.0"
-const MAMELET_SHA256 = "5cac9dbf431477506bbbc3345244882cbc4763901fca8cea30e6ccc648c67320"
-
 fn main() {
   site = Proxmox.Site(
     node: "mochi",
@@ -30,7 +27,6 @@ fn main() {
       |> Proxmox.vm(site, web)
       |> Mamela.package(Proxmox.node(web), "nginx")
       |> Mamela.service(Proxmox.node(web), "nginx", True, True)
-      |> Mamela.mamelet(Proxmox.node(web), MAMELET_VERSION, MAMELET_SHA256)
       |> Mamela.print
   }
 }
