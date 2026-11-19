@@ -55,7 +55,7 @@ After=network-online.target
 
 [Service]
 User=node-exporter
-ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100
+ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100 --web.disable-exporter-metrics
 Restart=on-failure
 
 [Install]
