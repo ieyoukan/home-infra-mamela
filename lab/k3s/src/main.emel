@@ -47,7 +47,7 @@ fn lan(address: String) -> Mamela.Network {
 ## linux 拡張（Mamela 0.4.0）の検証。node_exporter を、ダウンロード（sha256 で固定）・ユーザー・
 ## unit のファイル・サービスの組み合わせで入れる（community-scripts のような「レシピ」を Pome の関数で書く例）。
 const NODE_EXPORTER_URL = "https://github.com/prometheus/node_exporter/releases/download/v1.13.0/node_exporter-1.13.0.linux-amd64.tar.gz"
-const NODE_EXPORTER_SHA256 = "f6a6c72ee04fd6537efede3900ea45385eeade513c99de60d607d4b1611f8e6e"
+const NODE_EXPORTER_SHA256 = "f6a6c72ee04fd6537efede3900ea45385eeade513c99de60d607d4b1611f8e6f"
 const NODE_EXPORTER_UNIT = """
 [Unit]
 Description=Prometheus node exporter (declared by Mamela)
