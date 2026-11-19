@@ -143,7 +143,7 @@ fn infrastructure() -> Mamela.Graph {
     |> Mamela.mamelet(Proxmox.node(server), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent1), MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(Proxmox.node(agent2), MAMELET_VERSION, MAMELET_SHA256)
-    # |> node_exporter(Proxmox.node(agent2)) 一時: mamelet を直した版にしてから戻す
+    |> node_exporter(Proxmox.node(agent2))
     |> Mamela.user_with(
       Proxmox.node(agent2),
       Mamela.User(
