@@ -1,6 +1,14 @@
 import Mamela.{Static}
 import Proxmox.{Site}
 
+## Versions. Change one here, then run `mamela pin lab/k3s` and commit mamela.sum with it.
+pub const K3S_VERSION = "v1.37.2+k3s1"
+pub const NODE_EXPORTER_VERSION = "1.13.0"
+
+## mamelet is served by the Control Plane, not downloaded from a public URL: its sha256 stays here.
+pub const MAMELET_VERSION = "0.10.0"
+pub const MAMELET_SHA256 = "3923592a3e78a672e9f36ef7215a123336aabb275fc890526a52cd6623e03261"
+
 pub const TEST_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILpU/6QNoixa2s1NN8gFM5ucc2qk2/qumPuobIwCBH10 mamela-lab-test"
 
 pub fn site() -> Site {

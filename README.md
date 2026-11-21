@@ -12,60 +12,29 @@
 
 ## 編集する場所
 
-`lab/k3s` と `lab/web` は、それぞれ独立した宣言（Pome / stack）のまま。ファイル分割によって、管理対象や設定値は変えていない。
+`lab/k3s` と `lab/web` は、それぞれ独立した宣言（Pome / stack）。
 
 | 編集したいもの | 場所 |
 |---|---|
 | 全体の組み立て | `lab/<stack>/src/main.emel` |
-| Proxmox の site、ネットワークなどの設定値 | `lab/<stack>/src/config.emel` |
-| k3s・mamelet・node_exporter の版と SHA256、Caddy の鍵の SHA256 | `lab/k3s/releases.json` |
+| Proxmox の site、ネットワーク、ソフトウェアの版 | `lab/<stack>/src/config.emel` |
 | VM の名前、CPU、メモリ、ディスク、IP | `lab/<stack>/src/vms.emel` |
 | 各 VM に何を入れるか | `lab/<stack>/src/software.emel` |
 | node_exporter、検証用ユーザー、Caddy リポジトリの導入手順 | `lab/k3s/src/recipes/*.emel` |
-| ArgoCD の HelmChart と values | `lab/k3s/manifests/argocd.yaml` |
-| node_exporter の systemd unit | `lab/k3s/files/node-exporter.service` |
+| ArgoCD の HelmChart と values | `lab/k3s/manifests/argocd.yaml`（`K3s.manifest_from` が指す） |
+| node_exporter の systemd unit | `lab/k3s/files/node-exporter.service`（`Mamela.systemd_service_from` が指す） |
+| ダウンロードするものの sha256 | `lab/k3s/mamela.sum`（`mamela pin` が書く。手で直さない） |
 
-`software.emel` で配置先を決め、`recipes/` の公開関数で Graph に必要なリソースを加える。Caddy は現在もリポジトリと鍵だけを宣言し、パッケージは入れない。共通設定は各 Pome の `config.emel` に置き、VM 固有の値は `vms.emel` に置く。
-
-## YAML / unit ファイルを変更するとき
-
-宣言の WASM は実行時にファイルを読めないため、編集用ファイルから Emela の定数を生成する。Python 3.9 以上で、リポジトリのルートから実行する。
-
-```sh
-python3 scripts/generate-assets.py
-python3 scripts/generate-assets.py --check
-```
-
-編集用の YAML / unit・`releases.json` と、生成された `lab/k3s/src/generated/*.emel` を一緒にコミットする。生成ファイルは直接編集しない。生成時は改行を LF にそろえ、末尾の改行を一つ除く（従来の Emela の複数行文字列と同じ内容にするため）。`#{...}` も変数展開せず、そのままの文字として埋め込む。
-
-mamelacd はコミットされた生成ファイルを使う。push 時や Control Plane 上で生成スクリプトが自動実行されるわけではない。生成忘れをコミット時に検出するには、次を一度実行する。
-
-```sh
-git config core.hooksPath .githooks
-```
-
-pre-commit は作業ツリーではなく **ステージしたファイル** 同士を比較する。生成し直したら、YAML / unit と生成ファイルを再度 `git add` する。
-
-Emela のモジュールを変更したときは、固定版のツールチェーンと依存を用意した環境で `emela fmt --check lab/k3s`、`emela check lab/k3s`（web なら `lab/web`）も実行する。`lab/k3s/Pome.toml` にある Control Plane 用の一時的な `[replace]` は、今回の分割では変更していない。
+YAML と unit は、そのままのファイルとして編集する。宣言はそれを相対パスで指し、Mamela が評価のときに読む（生成するスクリプトもコミットする生成物もない）。指したファイルはコミットしないと Control Plane で読めない。
 
 ## バージョンを更新するとき
 
-URL や展開先を手で直す必要はない。正本は `lab/k3s/releases.json` で、node_exporter の URL と展開先はバージョンから生成する。次のコマンドは、指定した版の公式 GitHub リリースから対象ファイルの SHA256 を取得し、pin と Emela 定数を更新する。`latest` は使わない。
+1. `lab/k3s/src/config.emel` の版を変える（`K3S_VERSION`、`NODE_EXPORTER_VERSION`）。URL はレシピが版から作る。
+2. `mamela pin lab/k3s` を実行する。新しい URL を取得して sha256 を `mamela.sum` に書き、使わなくなった行を消す（GitHub のリリースは GitHub が返す digest とも照合する）。
+3. `git diff` で版と `mamela.sum` の差分を確かめて、両方をコミットする。
 
-```sh
-python3 scripts/update-releases.py node-exporter 1.13.0
-python3 scripts/update-releases.py k3s v1.37.2+k3s1
-```
+`mamela pin --check lab/k3s` はネットワークを使わずに、`mamela.sum` に足りない行がないかを確かめる。sum にない URL のまま push すると、plan は MAM-EVAL-0601 で止まり、何も変わらない。
 
-`--check` を付けると、今の pin がその公式リリースと一致するかだけを確かめ、ファイルを書き換えない。GitHub が配布ファイルの digest を返す場合はそれを使い、古いリリースでは公式のチェックサム一覧から対象ファイルを探す。未知の版・対象ファイルなし・読めない SHA256 は拒否する。インフラの操作はしない。
+mamelet は Control Plane が配る自前のバイナリで、公開の URL がないので、版と sha256 を `config.emel` に直接書く。配るファイルと宣言の sha256 をそろえる。
 
-mamelet は Control Plane が配る自前のバイナリなので、その **Linux amd64 バイナリ** から計算する。
-
-```sh
-python3 scripts/update-releases.py mamelet 0.10.0 --binary /path/to/mamelet-linux-amd64
-python3 scripts/update-releases.py caddy-key
-```
-
-mamelet のコマンドは、Control Plane へのバイナリ配備まで自動では行わない。配るファイルと宣言の SHA256 をそろえる。Caddy のコマンドは、現在設定している公式配布先の鍵の SHA256 を取り直す。変更した pin と生成ファイルをレビューしてコミットすると、通常の GitOps の流れで反映される。
-
-補助スクリプトの検証: `python3 -m unittest discover -s scripts -p 'test_*.py'`。
+`lab/k3s/Pome.toml` と `lab/web/Pome.toml` の `[replace]` は、Mamela Pome 0.4.1 と K3s Pome 0.1.2 の公開前の一時のもの（Control Plane のホストの置き場所を指す）。公開したら外す。

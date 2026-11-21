@@ -1,28 +1,19 @@
 import Mamela
-import Generated.Releases.{NODE_EXPORTER_EXTRACT, NODE_EXPORTER_URL, NODE_EXPORTER_SHA256}
-import Generated.Assets.{NODE_EXPORTER_UNIT}
 
-pub fn add(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
+## Prometheus node exporter of release `v`: the binary (its sha256 is in mamela.sum), its own system
+## user, and its systemd unit (files/node-exporter.service), started and restarted when either changes.
+pub fn add(graph: Mamela.Graph, node: Mamela.Node, v: String) -> Mamela.Graph {
+  dir = "node_exporter-#{v}.linux-amd64"
+  url = "https://github.com/prometheus/node_exporter/releases/download/v#{v}/#{dir}.tar.gz"
   graph
-    |> Mamela.user_with(node, Mamela.User(system: True, ..Mamela.user_of("node-exporter")))
+    |> Mamela.system_user(node, "node-exporter")
     |> Mamela.artifact_with(
       node,
       Mamela.Artifact(
-        extract: NODE_EXPORTER_EXTRACT,
+        extract: "#{dir}/node_exporter",
         restart: ["node-exporter"],
-        ..Mamela.artifact_of(
-          "/usr/local/bin/node_exporter",
-          NODE_EXPORTER_URL,
-          NODE_EXPORTER_SHA256,
-        ),
+        ..Mamela.artifact_pinned("/usr/local/bin/node_exporter", url),
       ),
     )
-    |> Mamela.file_with(
-      node,
-      Mamela.File(
-        restart: ["node-exporter"],
-        ..Mamela.file_of("/etc/systemd/system/node-exporter.service", NODE_EXPORTER_UNIT),
-      ),
-    )
-    |> Mamela.service(node, "node-exporter", True, True)
+    |> Mamela.systemd_service_from(node, "node-exporter", "files/node-exporter.service")
 }
