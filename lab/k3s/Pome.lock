@@ -31,14 +31,14 @@ manifest = "h1:gvQ5xROZyKamGrCHPbYQWF2Y1IEapgWVsmXEEPsGpZE="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/k3s"
-version = "v0.1.1"
-commit = "2066871e56b94edbbbc8d5f2c3c942513974122b"
-hash = "h1:Hs8Lnaj469C7/3Ygc4S+jAo687szszdUvMnTXkVqoMA="
-manifest = "h1:HqM0x9zTE5S8aFz4bbzVLiYEO1H0hk+wX0OTeT5+ny0="
+version = "v0.1.2"
+commit = "0029a5db57fb122e86f5dd20c33641bfa8f6ba35"
+hash = "h1:313oZj4MPuK/Cuowu2Oo5o/re8ftlN52Y5a/NiPa5ZA="
+manifest = "h1:UPn5qugvEqK/HjoT897rJugSKQcZfZxcTCC/poc7WM0="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/mamela"
-version = "v0.4.0"
-commit = "f1d9664983049f05a7474c3a2ebcf673038932a6"
-hash = "h1:5k4nC17Nc4yhDdyAdPML7s6aKtz7GbrAjx6U6f6D9xs="
-manifest = "h1:EwDzlMboVLZpm9S1QxaTGCHT+16U7GjAgYi2U0knzpU="
+version = "v0.4.1"
+commit = "0029a5db57fb122e86f5dd20c33641bfa8f6ba35"
+hash = "h1:7o+8d/EZSt0+fDgidANcvvJu7U+xN9s58b3D4cTXnyY="
+manifest = "h1:8K2kMcat7HcLTtoH9nmwvz0UNAf/aEItdGRRtPNKkgw="
