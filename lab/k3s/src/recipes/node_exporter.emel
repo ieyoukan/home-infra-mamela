@@ -1,0 +1,28 @@
+import Mamela
+import Generated.Releases.{NODE_EXPORTER_EXTRACT, NODE_EXPORTER_URL, NODE_EXPORTER_SHA256}
+import Generated.Assets.{NODE_EXPORTER_UNIT}
+
+pub fn add(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
+  graph
+    |> Mamela.user_with(node, Mamela.User(system: True, ..Mamela.user_of("node-exporter")))
+    |> Mamela.artifact_with(
+      node,
+      Mamela.Artifact(
+        extract: NODE_EXPORTER_EXTRACT,
+        restart: ["node-exporter"],
+        ..Mamela.artifact_of(
+          "/usr/local/bin/node_exporter",
+          NODE_EXPORTER_URL,
+          NODE_EXPORTER_SHA256,
+        ),
+      ),
+    )
+    |> Mamela.file_with(
+      node,
+      Mamela.File(
+        restart: ["node-exporter"],
+        ..Mamela.file_of("/etc/systemd/system/node-exporter.service", NODE_EXPORTER_UNIT),
+      ),
+    )
+    |> Mamela.service(node, "node-exporter", True, True)
+}

@@ -1,0 +1,14 @@
+import Mamela
+import Config.{TEST_KEY}
+
+pub fn add(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
+  graph
+    |> Mamela.user_with(
+      node,
+      Mamela.User(
+        groups: ["adm"],
+        authorized_keys: Some([TEST_KEY]),
+        ..Mamela.user_of("mamela-test"),
+      ),
+    )
+}

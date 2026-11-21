@@ -1,32 +1,16 @@
-# nginx を動かす VM 1 台（mochi の pool mamela-lab の中）。
 import Std.Console.{SystemConsole}
-import Mamela.{Static}
+import Mamela
 import Proxmox
+import Config
+import Vms
+import Software
 
 fn main() {
-  site = Proxmox.Site(
-    node: "mochi",
-    pool: "mamela-lab",
-    disk_storage: "local-lvm",
-    image_storage: "local",
-    bridge: "vmbr0",
-    tag: "mamela-lab",
-    vmid_min: 7000,
-    vmid_max: 7099,
-  )
-  web = Proxmox.Vm(
-    name: "ext-1",
-    cpu: 1,
-    memory_mib: 1024,
-    disk_gib: 10,
-    image: "ubuntu-24.04",
-    network: Static(address: "192.168.0.43/24", gateway: "192.168.0.1", dns: ["192.168.0.1"]),
-  )
+  web = Vms.web()
   with SystemConsole {
     Mamela.empty()
-      |> Proxmox.vm(site, web)
-      |> Mamela.package(Proxmox.node(web), "nginx")
-      |> Mamela.service(Proxmox.node(web), "nginx", True, True)
+      |> Proxmox.vm(Config.site(), web)
+      |> Software.add(Proxmox.node(web))
       |> Mamela.print
   }
 }

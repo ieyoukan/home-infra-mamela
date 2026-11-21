@@ -1,0 +1,41 @@
+import Mamela
+import Proxmox.{Vm}
+import Config
+
+pub type Inventory(server: Vm, agent1: Vm, agent2: Vm)
+
+pub fn inventory() -> Inventory {
+  server = Vm(
+    name: "k3s-s-server",
+    cpu: 2,
+    memory_mib: 2048,
+    disk_gib: 20,
+    image: "ubuntu-24.04",
+    network: Config.lan("192.168.0.40/24"),
+  )
+  agent1 = Vm(
+    name: "k3s-s-agent-1",
+    cpu: 2,
+    memory_mib: 2048,
+    disk_gib: 20,
+    image: "ubuntu-24.04",
+    network: Config.lan("192.168.0.41/24"),
+  )
+  agent2 = Vm(
+    name: "k3s-s-agent-2",
+    cpu: 2,
+    memory_mib: 2048,
+    disk_gib: 20,
+    image: "ubuntu-24.04",
+    network: Config.lan("192.168.0.42/24"),
+  )
+  Inventory(server:, agent1:, agent2:)
+}
+
+pub fn add(graph: Mamela.Graph, vms: Inventory) -> Mamela.Graph {
+  site = Config.site()
+  graph
+    |> Proxmox.vm(site, vms.server)
+    |> Proxmox.vm(site, vms.agent1)
+    |> Proxmox.vm(site, vms.agent2)
+}

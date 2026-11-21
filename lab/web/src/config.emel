@@ -1,0 +1,19 @@
+import Mamela.{Static}
+import Proxmox
+
+pub fn site() -> Proxmox.Site {
+  Proxmox.Site(
+    node: "mochi",
+    pool: "mamela-lab",
+    disk_storage: "local-lvm",
+    image_storage: "local",
+    bridge: "vmbr0",
+    tag: "mamela-lab",
+    vmid_min: 7000,
+    vmid_max: 7099,
+  )
+}
+
+pub fn lan(address: String) -> Mamela.Network {
+  Static(address:, gateway: "192.168.0.1", dns: ["192.168.0.1"])
+}

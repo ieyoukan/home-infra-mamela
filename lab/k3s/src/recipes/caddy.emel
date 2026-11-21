@@ -1,0 +1,16 @@
+import Mamela
+import Generated.Releases.{CADDY_KEY_URL, CADDY_KEY_SHA256}
+
+## Declares only the repository and its key; it does not install Caddy.
+pub fn add(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
+  graph
+    |> Mamela.apt_repo(
+      node,
+      "caddy",
+      "https://dl.cloudsmith.io/public/caddy/stable/deb/debian",
+      "any-version",
+      ["main"],
+      CADDY_KEY_URL,
+      CADDY_KEY_SHA256,
+    )
+}
