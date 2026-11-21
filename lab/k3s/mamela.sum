@@ -1,4 +1,4 @@
 # Written by `mamela pin`: the sha256 of what this declaration downloads. Do not edit.
 https://dl.cloudsmith.io/public/caddy/stable/gpg.key sha256:783dfee04b19e851a928cd87b34710213ebbe7628f98d9f34595ab83be578c00
 https://github.com/k3s-io/k3s/releases/download/v1.37.2%2Bk3s1/k3s sha256:265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda
-https://github.com/prometheus/node_exporter/releases/download/v1.13.0/node_exporter-1.13.0.linux-amd64.tar.gz sha256:f6a6c72ee04fd6537efede3900ea45385eeade513c99de60d607d4b1611f8e6e
+https://github.com/prometheus/node_exporter/releases/download/v1.13.1/node_exporter-1.13.1.linux-amd64.tar.gz sha256:5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477
