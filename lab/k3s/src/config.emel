@@ -7,7 +7,7 @@ pub const NODE_EXPORTER_VERSION = "1.13.1"
 
 ## mamelet is served by the Control Plane, not downloaded from a public URL: its sha256 stays here.
 pub const MAMELET_VERSION = "0.10.0"
-pub const MAMELET_SHA256 = "3923592a3e78a672e9f36ef7215a123336aabb275fc890526a52cd6623e03261"
+pub const MAMELET_SHA256 = "8d0b818b32d15c4d57575e2fe06a9019e1f55f9c14ef3865263287e1bec13350"
 
 pub const TEST_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILpU/6QNoixa2s1NN8gFM5ucc2qk2/qumPuobIwCBH10 mamela-lab-test"
 
