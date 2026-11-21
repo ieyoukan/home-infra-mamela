@@ -37,4 +37,3 @@ YAML と unit は、そのままのファイルとして編集する。宣言は
 
 mamelet は Control Plane が配る自前のバイナリで、公開の URL がないので、版と sha256 を `config.emel` に直接書く。配るファイルと宣言の sha256 をそろえる。
 
-`lab/k3s/Pome.toml` と `lab/web/Pome.toml` の `[replace]` は、Mamela Pome 0.4.1 と K3s Pome 0.1.2 の公開前の一時のもの（Control Plane のホストの置き場所を指す）。公開したら外す。
