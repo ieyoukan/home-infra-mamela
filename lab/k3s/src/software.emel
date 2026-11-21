@@ -1,31 +1,30 @@
 import Mamela
 import Proxmox
 import K3s
-import Generated.Releases.{K3S_VERSION, K3S_SHA256, MAMELET_VERSION, MAMELET_SHA256}
+import Config.{K3S_VERSION, MAMELET_VERSION, MAMELET_SHA256, NODE_EXPORTER_VERSION}
 import Vms
-import Generated.Assets.{ARGOCD}
 import Recipes.NodeExporter
 import Recipes.LabUser
 import Recipes.Caddy
 
-## The software assigned to each VM. Resource order matches the original declaration.
+## The software assigned to each VM. The sha256 of each download is in mamela.sum (mamela pin).
 pub fn add(graph: Mamela.Graph, vms: Vms.Inventory) -> Mamela.Graph {
   server = Proxmox.node(vms.server)
   agent1 = Proxmox.node(vms.agent1)
   agent2 = Proxmox.node(vms.agent2)
 
   graph
-    |> K3s.server(server, K3S_VERSION, K3S_SHA256)
-    |> K3s.agent(agent1, server, K3S_VERSION, K3S_SHA256)
-    |> K3s.agent(agent2, server, K3S_VERSION, K3S_SHA256)
-    |> Mamela.service(server, "k3s", True, True)
-    |> Mamela.service(agent1, "k3s", True, True)
-    |> Mamela.service(agent2, "k3s", True, True)
-    |> K3s.manifest(server, "argocd", ARGOCD)
+    |> K3s.server_pinned(server, K3S_VERSION)
+    |> K3s.agent_pinned(agent1, server, K3S_VERSION)
+    |> K3s.agent_pinned(agent2, server, K3S_VERSION)
+    |> Mamela.running(server, "k3s")
+    |> Mamela.running(agent1, "k3s")
+    |> Mamela.running(agent2, "k3s")
+    |> K3s.manifest_from(server, "argocd", "manifests/argocd.yaml")
     |> Mamela.mamelet(server, MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(agent1, MAMELET_VERSION, MAMELET_SHA256)
     |> Mamela.mamelet(agent2, MAMELET_VERSION, MAMELET_SHA256)
-    |> NodeExporter.add(agent2)
+    |> NodeExporter.add(agent2, NODE_EXPORTER_VERSION)
     |> LabUser.add(agent2)
     |> Caddy.add(agent2)
 }

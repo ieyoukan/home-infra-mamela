@@ -11,3 +11,8 @@ target = "wasm"
 "github.com/ieyoukan/mamela/pome/k3s" = "v0.1.1"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.2.0"
 
+
+# 一時: Mamela Pome 0.4.1 と K3s Pome 0.1.2（file_from、mamela.sum の部品）は公開前。検証環境で確かめてから公開し、外す。
+[replace]
+"github.com/ieyoukan/mamela/pome/mamela" = { path = "/var/lib/mamela/pomes/mamela-next" }
+"github.com/ieyoukan/mamela/pome/k3s" = { path = "/var/lib/mamela/pomes/k3s-next" }
