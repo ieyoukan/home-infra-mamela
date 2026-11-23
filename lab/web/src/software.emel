@@ -1,7 +1,0 @@
-import Mamela
-
-pub fn add(graph: Mamela.Graph, node: Mamela.Node) -> Mamela.Graph {
-  graph
-    |> Mamela.package(node, "nginx")
-    |> Mamela.running(node, "nginx")
-}
