@@ -24,10 +24,10 @@ manifest = "h1:DNiPwwNFjTdMcEaHiJI4TGlTjeixmO8hEUTIfse3I94="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela-proxmox/pome"
-version = "v0.2.0"
-commit = "06abfb6e1d65ea0e0b6d55a8d0c1c84e28d9b469"
-hash = "h1:lE70vbbHYcA7/tGa9qP55hrc63kypzxSn0EXSk9doxY="
-manifest = "h1:gvQ5xROZyKamGrCHPbYQWF2Y1IEapgWVsmXEEPsGpZE="
+version = "v0.2.2"
+commit = "7b027f2e3712cea998c079d71ce5215207205f8d"
+hash = "h1:gYW48QXS/BmoU2XXjvI3nT3W6MhoslW/TGBkZcI+auk="
+manifest = "h1:IgjsSNvVgEIUA3mIumVrwboEOp355+lOzcLYSj86Evo="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/k3s"
