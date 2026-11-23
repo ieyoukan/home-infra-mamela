@@ -9,7 +9,7 @@ import Proxmox.{Lxc, Running}
 
 fn site() -> Proxmox.Site {
   Proxmox.Site(
-    node: "mochi",
+    node: "monaka",
     pool: "mamela-lab",
     disk_storage: "local-lvm",
     image_storage: "local",
