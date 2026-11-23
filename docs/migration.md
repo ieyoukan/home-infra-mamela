@@ -41,3 +41,4 @@ HAOS と truenas はアプライアンスなので、中は管理しません。
 
 | 日付 | ゲスト | 段 | 結果 |
 |---|---|---|---|
+| 2026-11-23 | 102 | 準備 | vzdump（aduki の local、suspend、21 秒）を取った。APT の一覧が 2025-11-13 から古い（apt-daily が systemd-networkd-wait-online の待ちで失敗している）と分かった |
