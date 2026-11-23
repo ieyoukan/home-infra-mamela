@@ -46,3 +46,4 @@ HAOS と truenas はアプライアンスなので、中は管理しません。
 | 2026-11-23 | 102 | 引き継ぐ | `access = "change"` にして bootstrap を実行し直し、`adopt-lxc`。説明に印の行、タグに `mamela-lab` が足されただけで、再起動していない |
 | 2026-11-23 | 102 | 中を見る | `mamela controlplane enroll` のスクリプトを `pct push`・`pct exec` で実行し、mamelet 0.11.0 を入れた。nginx、サービス、サイトの設定（バイト単位）が in sync。更新は、一覧が 373 日古く Blocked（observe-only では読み直さない） |
 | 2026-11-23 | 102 | 任せる | `observe_only` から外した。mamelet が一覧を読み直し、plan が 106 の更新（nginx 1.26.3-3+deb13u1 → deb13u11、openssl 3.5.1 → 3.5.9、systemd、libc6、postfix など。導入・削除なし）を示し、承認して apply した。nginx はパッケージの postinst で 1 秒以内に再起動した。外から 2 つのサイトが応答することを確かめた。wtmpdb の更新で `wtmpdb-rotate.timer` が消え、systemd に failed として残っている（害はない。`systemctl reset-failed` で消える） |
+| 2026-11-23 | （Control Plane） | 移動 | mochi を片付けるため、lab の VM 4 台を Mamela で削除し（宣言から外して、ホストで承認）、テンプレートを `delete-template`、検証用の LXC 2 台を `delete-lxc` で消した。Control Plane（7006）を monaka に移した（QEMU の版の違いでライブマイグレーションできず、止めて移した。約 4 分）。guard の境界のノードを monaka にした |
