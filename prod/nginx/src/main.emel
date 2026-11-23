@@ -1,0 +1,43 @@
+## 102（nginx、aduki）: 手で作った本番の LXC を、作り直さずに引き継いだもの（docs/migration.md）。
+## 境界は lab と同じ。102 は guard の設定で名指しし（[[provider.proxmox.guard.named]]）、pool には入れない。
+## 宣言するのは、ここに書いた値だけ。書かない値（cores、memory、ネットワーク、certbot の証明書）は管理しない。
+import Std.Console.{SystemConsole}
+import Mamela
+import Mamela.{FileFrom, Nginx}
+import Proxmox
+import Proxmox.{Lxc, Running}
+
+fn site() -> Proxmox.Site {
+  Proxmox.Site(
+    node: "mochi",
+    pool: "mamela-lab",
+    disk_storage: "local-lvm",
+    image_storage: "local",
+    bridge: "vmbr0",
+    tag: "mamela-lab",
+    vmid_min: 7000,
+    vmid_max: 7099,
+  )
+}
+
+fn main() {
+  ct = Lxc(onboot: Some(True), power: Some(Running), ..Proxmox.lxc_of("nginx", 102))
+  node = Proxmox.lxc_node(ct)
+  ## サイトの設定。書いたあと nginx -t で確かめ、通れば reload（止めない）、通らなければ元に戻す。
+  ## certbot が書いた行（managed by Certbot）も含めて、このファイルのとおりにする。
+  sites = FileFrom(
+    check: Some(Nginx),
+    reload: ["nginx"],
+    ..Mamela.file_from_of("/etc/nginx/sites-enabled/default", "files/default")
+  )
+  with SystemConsole {
+    Mamela.empty()
+      |> Proxmox.named_lxc(site(), "aduki", ct)
+      |> Mamela.package(node, "nginx")
+      |> Mamela.running(node, "nginx")
+      |> Mamela.file_from_with(node, sites)
+      ## セキュリティ更新と point release。更新のたびに、plan が示す版を承認する。
+      |> Mamela.apt_upgrades(node, ["Debian-Security:", "Debian:"])
+      |> Mamela.print
+  }
+}

@@ -1,0 +1,42 @@
+# --------------------------------------------------
+server {
+    server_name pplale.pgw.jp;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 301 https://pplale.vercel.app$request_uri;
+    }
+
+    listen 443 ssl; # managed by Certbot
+    listen [::]:443 ssl ipv6only=on; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/pplale.pgw.jp/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/pplale.pgw.jp/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name pplale.pgw.jp;
+    return 301 https://$host$request_uri;
+}
+
+# --------------------------------------------------
+# 2. hoge.youkan.uk (Cloudflare Tunnel)
+# --------------------------------------------------
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hoge.youkan.uk;
+
+    root /var/www/html;
+    index index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
