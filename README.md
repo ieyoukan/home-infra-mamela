@@ -28,9 +28,11 @@
 
 設定ファイルは、そのままのファイルとして編集する。宣言はそれを相対パスで指し、Mamela が評価のときに読む（生成するスクリプトもコミットする生成物もない）。指したファイルはコミットしないと Control Plane で読めない。
 
+宣言は capability で書く（Mamela Pome 0.5.0、Mamela の ADR 0017）。`main` だけが `Mamela.run` から root の `nodes` と `providers` を受け取り、`providers.Provider("proxmox")` で Proxmox の Pome に Proxmox だけを、`nodes.Machine(node)` でそのマシンだけを開く。レシピ（`fn nginx(m: use Mamela.Packages + Mamela.Services + Mamela.Files)`）は、型に書いた種類しか、渡されたマシンにしか宣言できない（越えればコンパイルで止まる）。何を自動で、何を承認で変えるかは、今までどおり Control Plane の policy が決める。
+
 ## バージョンを更新するとき
 
 ダウンロードするもの（k3s、node_exporter など）を宣言するときは、版を変えたあと `mamela pin <dir>` で sha256 を `mamela.sum` に書き、両方をコミットする（`mamela pin --check <dir>` はネットワークを使わずに確かめる）。
 
-mamelet は Control Plane が配る自前のバイナリで、公開の URL がないので、版と sha256 を宣言に直接書く（`Mamela.mamelet`）。配るファイルと宣言の sha256 をそろえる。
+mamelet は Control Plane が配る自前のバイナリで、公開の URL がないので、版と sha256 を宣言に直接書く（マシンの `m.mamelet(version, sha256)`）。配るファイルと宣言の sha256 をそろえる。
 
