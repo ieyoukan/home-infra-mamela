@@ -1,8 +1,14 @@
 # home-infra-mamela
 
-家の Proxmox を [Mamela](https://github.com/ieyoukan/mamela) で管理する宣言。非公開（宣言にサイトの値が入る）。
+家の Proxmox を [Mamela](https://github.com/ieyoukan/mamela) で管理する宣言。Mamela を実際の家のインフラで動かしている例として公開している。
 
-- `main` に push するだけで反映される（mamelacd が 1 分ごとに pull する。Actions は使わない）。先頭のコミットの作者が `authors` にいれば、plan して承認し、apply する（`sync = "push"`、Mamela の ADR 0014）。結果は commit status（`mamela/<dir>`）に出る。
+- ここにある宣言が、家の Control Plane で実際に apply されている（本番の nginx の LXC を含む）。どのゲストを Mamela で管理しているかは、このリポジトリで分かる。ほかの家のインフラ（Terraform、k3s）は別のリポジトリで管理している。
+- Token、鍵、Proxmox の接続先は、ここにはない。どれも Control Plane のホストの設定（`providers.toml`、`site.toml`）にある。
+- PR やコメントを送っても、反映はされない。mamelacd が受け付けるのは、決めた作者の push と、決めた承認者のコメントだけ。
+- PR の commit status とコメントには、mamelacd の plan（どの API を何の値で呼ぶか、guard の結果）がそのまま出る。Mamela が何を確かめてから変えるかの実例として読める。
+
+
+- `main` に push するだけで反映される（mamelacd が 1 分ごとに pull する。Actions は使わず、無効にしてある）。先頭のコミットの作者が `authors` にいれば、plan して承認し、apply する（`sync = "push"`、Mamela の ADR 0014）。結果は commit status（`mamela/<dir>`）に出る。
 - 管理するのは pool `mamela-lab` の中（今は Control Plane だけ）と、guard の設定で名指しした既存のゲスト（今は aduki の LXC 102、nginx）だけ。ほかのゲストは Foreign で、読むだけ。名指しの手順と記録は [docs/migration.md](docs/migration.md)。
 - 宣言（Pome のディレクトリ）: `prod/nginx`（本番の 102。引き継いだもので、作り直さない）。検証用の `lab/k3s`、`lab/web` は、mochi を片付けたとき（2026-11-23）に VM を Mamela で削除して外した（git の履歴にある）。Pome の名前が stack になる。
 - 宣言から消した物の削除は、push では承認されない。status に出る `mamela approve <digest>` を、Control Plane のホストで実行すると削除される（ADR 0013）。
