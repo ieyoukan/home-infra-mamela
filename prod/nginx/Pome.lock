@@ -24,14 +24,14 @@ manifest = "h1:DNiPwwNFjTdMcEaHiJI4TGlTjeixmO8hEUTIfse3I94="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela-proxmox/pome"
-version = "v0.2.2"
-commit = "7b027f2e3712cea998c079d71ce5215207205f8d"
-hash = "h1:gYW48QXS/BmoU2XXjvI3nT3W6MhoslW/TGBkZcI+auk="
-manifest = "h1:IgjsSNvVgEIUA3mIumVrwboEOp355+lOzcLYSj86Evo="
+version = "v0.3.0"
+commit = "85d3cff68b2457215990818f5573b7322aec6ce4"
+hash = "h1:wHuLk5FentSb3cvlNP0vOqAHBuK8PFwUPhC+qDyCJLM="
+manifest = "h1:UrLLE1V4zArm1AwrfdPSxLHVSrpoSpkxL3HCI4XTMTw="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/mamela"
-version = "v0.4.2"
-commit = "7713b81c5a83a8c0938d6e4997935e75512c347b"
-hash = "h1:h3uT6r5my1bLp2Y4Vxc9AhGaDnN5RrSsrxKqJJoBmhc="
-manifest = "h1:SsoHH/LdVauTOYMU+sj2EbTIMPgdfUPGpYgC1BMqMj4="
+version = "v0.5.0"
+commit = "4c3ab90424c7f6339d4b679a4c8646c44d0a58c8"
+hash = "h1:+//HVfCC5L/KdchhuRHSk1Oe5w6fIa6aeHmoaywrVJ8="
+manifest = "h1:DQUiIcUSbnvDbSf9t960qfnEk67sZyUH2vxRH4i1PqM="
