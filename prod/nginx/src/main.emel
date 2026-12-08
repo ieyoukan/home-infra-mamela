@@ -21,16 +21,16 @@ fn site() -> Proxmox.Site {
 
 fn main() {
   Mamela.run(|nodes, providers| {
-    with p = providers.Provider("proxmox") {
-      Proxmox.site(p, site(), |px| {
-        ct = Lxc(onboot: Some(True), power: Some(Running), ..Proxmox.lxc_of("nginx", 102))
-        with web = nodes.Machine(px.named_lxc("aduki", ct)) {
-          nginx(web)
-          ## セキュリティ更新と point release。更新のたびに、plan が示す版を承認する。
-          web.apt_upgrades(["Debian-Security:", "Debian:"])
-        }
-      })
-    }
+    ## Proxmox の Pome には root の providers を渡す。Control Plane の運用者が信用した版
+    ## （mamela.providers.toml の [trusted_pomes]）だけが評価される（Mamela の ADR 0018）。
+    Proxmox.site(providers, site(), |px| {
+      ct = Lxc(onboot: Some(True), power: Some(Running), ..Proxmox.lxc_of("nginx", 102))
+      with web = nodes.Machine(px.named_lxc("aduki", ct)) {
+        nginx(web)
+        ## セキュリティ更新と point release。更新のたびに、plan が示す版を承認する。
+        web.apt_upgrades(["Debian-Security:", "Debian:"])
+      }
+    })
   })
 }
 
