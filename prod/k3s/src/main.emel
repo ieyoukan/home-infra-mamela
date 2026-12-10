@@ -1,0 +1,31 @@
+## 本番の k3s（HA、組み込みの etcd、server 3 台と worker 1 台）。Terraform が作り、もう管理していない VM を、
+## その場所のまま名指しで見る（段 1、Mamela の docs/design/adopting-existing-machines.md）。
+## 値はどれも書かない: Mamela は何も変えない。proxmox-csi のディスク（scsi1 以降）は Kubernetes のもので、
+## Mamela は観測も変更もしない。中身（アプリ、CSI）は ArgoCD（home-manifest）が管理する。
+## 4 台は Control Plane の site の observe_only にも入れてある。
+import Mamela
+import Proxmox
+
+fn site() -> Proxmox.Site {
+  Proxmox.Site(
+    node: "monaka",
+    pool: "mamela-lab",
+    disk_storage: "local-lvm",
+    image_storage: "local",
+    bridge: "vmbr0",
+    tag: "mamela-lab",
+    vmid_min: 7000,
+    vmid_max: 7099,
+  )
+}
+
+fn main() {
+  Mamela.run(|_nodes, providers| {
+    Proxmox.site(providers, site(), |px| {
+      _ = px.named_vm("aduki", Proxmox.existing_vm_of("k3s-server-1", 201))
+      _ = px.named_vm("anko", Proxmox.existing_vm_of("k3s-server-2", 202))
+      _ = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-server-3", 203))
+      _ = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-worker-1", 211))
+    })
+  })
+}
