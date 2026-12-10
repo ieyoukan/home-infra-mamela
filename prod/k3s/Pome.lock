@@ -30,6 +30,13 @@ hash = "h1:ceYelDiCfjbxeaL5r/e5LVR3I3r6FZRUnsh8iLzRtHA="
 manifest = "h1:OSj2VzDnjzzx09og4jpjbfiD5C0awRmm+RNcpWhY+wI="
 
 [[pome]]
+path = "github.com/ieyoukan/mamela/pome/k3s"
+version = "v0.2.1"
+commit = "e2da9d3185be5271822d091ff3cb0f6b0a90ca06"
+hash = "h1:BTjecgrCOV2rdHiZMIrn8broFSr1yf2Dxj6GPvu19iw="
+manifest = "h1:fXMA+HNwjZddwwwDs5UEoGF/uRfVNbkbdUjgUNSuyFY="
+
+[[pome]]
 path = "github.com/ieyoukan/mamela/pome/mamela"
 version = "v0.5.0"
 commit = "4c3ab90424c7f6339d4b679a4c8646c44d0a58c8"

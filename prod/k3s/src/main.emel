@@ -2,9 +2,10 @@
 ## その場所のまま名指しで見る（段 1、Mamela の docs/design/adopting-existing-machines.md）。
 ## 値はどれも書かない: Mamela は何も変えない。proxmox-csi のディスク（scsi1 以降）は Kubernetes のもので、
 ## Mamela は観測も変更もしない。中身（アプリ、CSI）は ArgoCD（home-manifest）が管理する。
-## 4 台は Control Plane の site の observe_only にも入れてある。
+## 4 台は Control Plane の site の observe_only にも入れてある（mamelet は観測だけ）。
 import Mamela
 import Proxmox
+import K3s
 
 fn site() -> Proxmox.Site {
   Proxmox.Site(
@@ -20,12 +21,16 @@ fn site() -> Proxmox.Site {
 }
 
 fn main() {
-  Mamela.run(|_nodes, providers| {
+  Mamela.run(|nodes, providers| {
     Proxmox.site(providers, site(), |px| {
-      _ = px.named_vm("aduki", Proxmox.existing_vm_of("k3s-server-1", 201))
-      _ = px.named_vm("anko", Proxmox.existing_vm_of("k3s-server-2", 202))
-      _ = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-server-3", 203))
-      _ = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-worker-1", 211))
+      s1 = px.named_vm("aduki", Proxmox.existing_vm_of("k3s-server-1", 201))
+      s2 = px.named_vm("anko", Proxmox.existing_vm_of("k3s-server-2", 202))
+      s3 = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-server-3", 203))
+      w1 = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-worker-1", 211))
+      ## 段 3: k3s を見る（今と同じ版を宣言する: 版上げは起きない）。Mamela は token・config.yaml・unit を書かない
+      ## （Mamela の ADR 0019）。版上げは server を 1 台ずつ、etcd の全員が健全なときだけ、承認して行う。
+      home = K3s.Existing(name: "home", join: "https://192.168.0.200:6443", servers: [s1, s2, s3], agents: [w1])
+      K3s.existing(nodes, home, K3s.release_pinned("v1.33.6+k3s1"))
     })
   })
 }
