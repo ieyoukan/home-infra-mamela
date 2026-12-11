@@ -31,10 +31,10 @@ manifest = "h1:OSj2VzDnjzzx09og4jpjbfiD5C0awRmm+RNcpWhY+wI="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/k3s"
-version = "v0.2.1"
-commit = "e2da9d3185be5271822d091ff3cb0f6b0a90ca06"
-hash = "h1:BTjecgrCOV2rdHiZMIrn8broFSr1yf2Dxj6GPvu19iw="
-manifest = "h1:fXMA+HNwjZddwwwDs5UEoGF/uRfVNbkbdUjgUNSuyFY="
+version = "v0.2.2"
+commit = "084a86235cbc4f14630f2d54d9d9b13e3f439f8c"
+hash = "h1:N1+vsP0r+aeJITARVGzNXHyQRjtQeluvqvsmjH9JXk4="
+manifest = "h1:VY6VKH+blnfq0+lI0zQI00Jnsj3r1X5kTIQPGeZZIKk="
 
 [[pome]]
 path = "github.com/ieyoukan/mamela/pome/mamela"
