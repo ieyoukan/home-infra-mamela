@@ -30,7 +30,7 @@ fn main() {
       ## 段 5: k3s の版を宣言する（変えると版上げ）。Mamela は token・config.yaml・unit を書かない
       ## （Mamela の ADR 0019）。版上げは server を 1 台ずつ、etcd の全員が健全なときだけ、承認して行う。
       home = K3s.Existing(name: "home", join: "https://192.168.0.200:6443", servers: [s1, s2, s3], agents: [w1])
-      K3s.existing(nodes, home, K3s.release_pinned("v1.36.7+k3s1"))
+      K3s.existing(nodes, home, K3s.release_pinned("v1.37.3+k3s1"))
       ## kubectl・crictl・ctr を、Ansible が残した版つきの写し（k3s-v1.33.6+k3s1）ではなく、今の k3s に向ける
       ## （K3s 0.2.2）。何も再起動しない。写しは消さない。
       K3s.existing_links(nodes, home, K3s.cli_links())
