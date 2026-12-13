@@ -1,0 +1,43 @@
+# Written by `mamela caps --write`: what this declaration can do (ADR 0021). Do not edit.
+# `mamela plan` refuses a declaration that can do more. Review a change with `git diff mamela.caps`.
+# mamelet's actions hold only on their node, for one approved operation (unless a line says standing),
+# until the node's signed revision expires.
+mamela-caps/v1
+
+resource NodeAptUpgrades nginx/apt-upgrades (mamelet)
+resource NodeFile nginx/file/etc/nginx/sites-enabled/default (mamelet)
+resource NodePackage nginx/nginx (mamelet)
+resource NodeService nginx/nginx (mamelet)
+resource ProxmoxLXC nginx (proxmox)
+
+operation NodeAptUpgrades nginx/apt-upgrades: linux.upgrade-packages
+operation NodeFile nginx/file/etc/nginx/sites-enabled/default: linux.write-file
+operation NodePackage nginx/nginx: install-package
+operation NodeService nginx/nginx: configure-service-repair
+operation NodeService nginx/nginx: disable-service
+operation NodeService nginx/nginx: enable-service
+operation NodeService nginx/nginx: start-service
+operation NodeService nginx/nginx: stop-service
+operation ProxmoxLXC nginx: adopt-lxc (adopts it: only mamela act --confirm)
+operation ProxmoxLXC nginx: configure-lxc
+operation ProxmoxLXC nginx: reboot-lxc (explicit: only mamela act --confirm)
+operation ProxmoxLXC nginx: start-lxc
+operation ProxmoxLXC nginx: stop-lxc (explicit: only mamela act --confirm)
+
+permission ProxmoxLXC nginx: adopt-lxc: proxmox VM.Config.Options on /vms/102
+permission ProxmoxLXC nginx: configure-lxc: proxmox VM.Config.Options on /vms/102
+permission ProxmoxLXC nginx: reboot-lxc: proxmox VM.PowerMgmt on /vms/102
+permission ProxmoxLXC nginx: start-lxc: proxmox VM.PowerMgmt on /vms/102
+permission ProxmoxLXC nginx: stop-lxc: proxmox VM.PowerMgmt on /vms/102
+permission observing: proxmox Datastore.Audit on /storage/{imageStorage}
+permission observing: proxmox Pool.Audit on /pool/{pool}
+permission observing: proxmox VM.Audit on /pool/{pool}
+
+action NodeAptUpgrades nginx/apt-upgrades: linux.upgrade-packages: linux.upgrade-packages apt-upgrades on node nginx; only if mamela:apt.changeSet = {changeSet}, no mamela:apt.remove, mamela:apt.origin like [{allowedOrigins}]
+action NodeFile nginx/file/etc/nginx/sites-enabled/default: linux.write-file: linux.write-file /etc/nginx/sites-enabled/default on node nginx
+action NodePackage nginx/nginx: install-package: apt.install nginx on node nginx; only if mamela:apt.changeSet = {changeSet}, no mamela:apt.remove, mamela:apt.origin like [{allowedOrigins}]
+action NodeService nginx/nginx: configure-service-repair: revision.service-repair nginx on node nginx
+action NodeService nginx/nginx: disable-service: systemd.disable nginx on node nginx
+action NodeService nginx/nginx: enable-service: systemd.enable nginx on node nginx
+action NodeService nginx/nginx: start-service: systemd.start nginx on node nginx; may be standing if mamela:policy.autoStartServices ∋ nginx
+action NodeService nginx/nginx: stop-service: systemd.stop nginx on node nginx

@@ -1,0 +1,76 @@
+# Written by `mamela caps --write`: what this declaration can do (ADR 0021). Do not edit.
+# `mamela plan` refuses a declaration that can do more. Review a change with `git diff mamela.caps`.
+# mamelet's actions hold only on their node, for one approved operation (unless a line says standing),
+# until the node's signed revision expires.
+mamela-caps/v1
+
+resource NodeK3sExisting k3s-server-1/k3s (mamelet)
+resource NodeK3sExisting k3s-server-2/k3s (mamelet)
+resource NodeK3sExisting k3s-server-3/k3s (mamelet)
+resource NodeK3sExisting k3s-worker-1/k3s (mamelet)
+resource NodeK3sExistingLinks k3s-server-1/k3s-links (mamelet)
+resource NodeK3sExistingLinks k3s-server-2/k3s-links (mamelet)
+resource NodeK3sExistingLinks k3s-server-3/k3s-links (mamelet)
+resource NodeK3sExistingLinks k3s-worker-1/k3s-links (mamelet)
+resource ProxmoxExistingVM k3s-server-1 (proxmox)
+resource ProxmoxExistingVM k3s-server-2 (proxmox)
+resource ProxmoxExistingVM k3s-server-3 (proxmox)
+resource ProxmoxExistingVM k3s-worker-1 (proxmox)
+
+operation NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing
+operation NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing
+operation NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing
+operation NodeK3sExisting k3s-worker-1/k3s: k3s.upgrade-existing
+operation NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing
+operation NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing
+operation NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing
+operation NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing
+operation ProxmoxExistingVM k3s-server-1: adopt-vm (adopts it: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-1: configure-vm
+operation ProxmoxExistingVM k3s-server-1: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-1: stop-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-2: adopt-vm (adopts it: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-2: configure-vm
+operation ProxmoxExistingVM k3s-server-2: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-2: stop-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-3: adopt-vm (adopts it: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-3: configure-vm
+operation ProxmoxExistingVM k3s-server-3: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-3: stop-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-worker-1: adopt-vm (adopts it: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-worker-1: configure-vm
+operation ProxmoxExistingVM k3s-worker-1: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-worker-1: stop-vm (explicit: only mamela act --confirm)
+
+permission ProxmoxExistingVM k3s-server-1: adopt-vm: proxmox VM.Config.Options on /vms/201
+permission ProxmoxExistingVM k3s-server-1: configure-vm: proxmox VM.Config.Options on /vms/201
+permission ProxmoxExistingVM k3s-server-1: reboot-vm: proxmox VM.PowerMgmt on /vms/201
+permission ProxmoxExistingVM k3s-server-1: stop-vm: proxmox VM.PowerMgmt on /vms/201
+permission ProxmoxExistingVM k3s-server-2: adopt-vm: proxmox VM.Config.Options on /vms/202
+permission ProxmoxExistingVM k3s-server-2: configure-vm: proxmox VM.Config.Options on /vms/202
+permission ProxmoxExistingVM k3s-server-2: reboot-vm: proxmox VM.PowerMgmt on /vms/202
+permission ProxmoxExistingVM k3s-server-2: stop-vm: proxmox VM.PowerMgmt on /vms/202
+permission ProxmoxExistingVM k3s-server-3: adopt-vm: proxmox VM.Config.Options on /vms/203
+permission ProxmoxExistingVM k3s-server-3: configure-vm: proxmox VM.Config.Options on /vms/203
+permission ProxmoxExistingVM k3s-server-3: reboot-vm: proxmox VM.PowerMgmt on /vms/203
+permission ProxmoxExistingVM k3s-server-3: stop-vm: proxmox VM.PowerMgmt on /vms/203
+permission ProxmoxExistingVM k3s-worker-1: adopt-vm: proxmox VM.Config.Options on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: configure-vm: proxmox VM.Config.Options on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: reboot-vm: proxmox VM.PowerMgmt on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: stop-vm: proxmox VM.PowerMgmt on /vms/211
+permission observing: proxmox Datastore.Audit on /storage/{imageStorage}
+permission observing: proxmox Pool.Audit on /pool/{pool}
+permission observing: proxmox VM.Audit on /pool/{pool}
+
+action NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.3+k3s1 of cluster home on node k3s-server-1; only if mamela:k3s.sha256 = 08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c
+action NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.3+k3s1 of cluster home on node k3s-server-2; only if mamela:k3s.sha256 = 08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c
+action NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.3+k3s1 of cluster home on node k3s-server-3; only if mamela:k3s.sha256 = 08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c
+action NodeK3sExisting k3s-worker-1/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.3+k3s1 of cluster home on node k3s-worker-1; only if mamela:k3s.sha256 = 08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c
+action NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-1
+action NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-2
+action NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-3
+action NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-worker-1
+
+order k3s.links-existing (cluster home): on a member only once it runs its declared release: never in the plan of its upgrade
+order k3s.upgrade-existing (cluster home): one member at a time: the servers k3s-server-1, k3s-server-2, k3s-server-3, then the agent k3s-worker-1, in the declared order; each after the one before runs the declared release, with every member Ready and, for a server, etcd healthy with exactly k3s-server-1, k3s-server-2, k3s-server-3 as members; never in a plan that restarts a member's machine
+order machine restarts (cluster home): one machine at a time: the agent k3s-worker-1, then the servers k3s-server-1, k3s-server-2, k3s-server-3, each in the declared order; only with every member Ready and, for a server, etcd healthy with exactly k3s-server-1, k3s-server-2, k3s-server-3 as members, and never while an upgrade of k3s in the cluster is under way or has failed
