@@ -4,5 +4,5 @@ schema = "mamela-require/v1"
 provider = "proxmox"
 kind = "ProxmoxExistingVM"
 names = ["k3s-server-1", "k3s-server-2", "k3s-server-3", "k3s-worker-1"]
-fields = ["named", "cores", "memoryMib", "diskGib", "onboot", "power"]
+fields = ["named", "cores", "memoryMib", "diskGib", "onboot", "power", "bridge", "ipv4"]
 node_kinds = ["NodeK3sExisting", "NodeK3sExistingLinks"]

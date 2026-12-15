@@ -1,4 +1,5 @@
 import Proxmox
+import Network.{BRIDGE, profile}
 
 ## All appliances run continuously and start on host boot.
 pub fn running(
@@ -9,14 +10,15 @@ pub fn running(
   swap_mib: Int,
   rootfs_gib: Int,
 ) -> Proxmox.Lxc {
-  Proxmox.Lxc(
-    name:,
-    vmid:,
-    cores: Some(cores),
-    memory_mib: Some(memory_mib),
-    swap_mib: Some(swap_mib),
-    rootfs_gib: Some(rootfs_gib),
-    onboot: Some(True),
-    power: Some(Proxmox.Running),
+  ct = Proxmox.managed_lxc(
+    name,
+    vmid,
+    cores,
+    memory_mib,
+    swap_mib,
+    rootfs_gib,
+    True,
+    Proxmox.Running,
   )
+  Proxmox.Lxc(bridge: Some(BRIDGE), ipv4: Some(profile(name)), ..ct)
 }

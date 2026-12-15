@@ -49,8 +49,10 @@ operation ProxmoxLXC tunnel: start-lxc
 operation ProxmoxLXC tunnel: stop-lxc (explicit: only mamela act --confirm)
 
 permission ProxmoxExistingVM haos: adopt-vm: proxmox VM.Config.Options on /vms/105
+permission ProxmoxExistingVM haos: configure-vm: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxExistingVM haos: configure-vm: proxmox VM.Config.CPU on /vms/105
 permission ProxmoxExistingVM haos: configure-vm: proxmox VM.Config.Memory on /vms/105
+permission ProxmoxExistingVM haos: configure-vm: proxmox VM.Config.Network on /vms/105
 permission ProxmoxExistingVM haos: configure-vm: proxmox VM.Config.Options on /vms/105
 permission ProxmoxExistingVM haos: grow-vm-disk: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxExistingVM haos: grow-vm-disk: proxmox VM.Config.Disk on /vms/105
@@ -58,8 +60,10 @@ permission ProxmoxExistingVM haos: reboot-vm: proxmox VM.PowerMgmt on /vms/105
 permission ProxmoxExistingVM haos: start-vm: proxmox VM.PowerMgmt on /vms/105
 permission ProxmoxExistingVM haos: stop-vm: proxmox VM.PowerMgmt on /vms/105
 permission ProxmoxLXC adguard-home: adopt-lxc: proxmox VM.Config.Options on /vms/301
+permission ProxmoxLXC adguard-home: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC adguard-home: configure-lxc: proxmox VM.Config.CPU on /vms/301
 permission ProxmoxLXC adguard-home: configure-lxc: proxmox VM.Config.Memory on /vms/301
+permission ProxmoxLXC adguard-home: configure-lxc: proxmox VM.Config.Network on /vms/301
 permission ProxmoxLXC adguard-home: configure-lxc: proxmox VM.Config.Options on /vms/301
 permission ProxmoxLXC adguard-home: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC adguard-home: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/301
@@ -67,8 +71,10 @@ permission ProxmoxLXC adguard-home: reboot-lxc: proxmox VM.PowerMgmt on /vms/301
 permission ProxmoxLXC adguard-home: start-lxc: proxmox VM.PowerMgmt on /vms/301
 permission ProxmoxLXC adguard-home: stop-lxc: proxmox VM.PowerMgmt on /vms/301
 permission ProxmoxLXC cdrom: adopt-lxc: proxmox VM.Config.Options on /vms/107
+permission ProxmoxLXC cdrom: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC cdrom: configure-lxc: proxmox VM.Config.CPU on /vms/107
 permission ProxmoxLXC cdrom: configure-lxc: proxmox VM.Config.Memory on /vms/107
+permission ProxmoxLXC cdrom: configure-lxc: proxmox VM.Config.Network on /vms/107
 permission ProxmoxLXC cdrom: configure-lxc: proxmox VM.Config.Options on /vms/107
 permission ProxmoxLXC cdrom: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC cdrom: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/107
@@ -76,8 +82,10 @@ permission ProxmoxLXC cdrom: reboot-lxc: proxmox VM.PowerMgmt on /vms/107
 permission ProxmoxLXC cdrom: start-lxc: proxmox VM.PowerMgmt on /vms/107
 permission ProxmoxLXC cdrom: stop-lxc: proxmox VM.PowerMgmt on /vms/107
 permission ProxmoxLXC infra-runner: adopt-lxc: proxmox VM.Config.Options on /vms/100
+permission ProxmoxLXC infra-runner: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC infra-runner: configure-lxc: proxmox VM.Config.CPU on /vms/100
 permission ProxmoxLXC infra-runner: configure-lxc: proxmox VM.Config.Memory on /vms/100
+permission ProxmoxLXC infra-runner: configure-lxc: proxmox VM.Config.Network on /vms/100
 permission ProxmoxLXC infra-runner: configure-lxc: proxmox VM.Config.Options on /vms/100
 permission ProxmoxLXC infra-runner: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC infra-runner: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/100
@@ -85,8 +93,10 @@ permission ProxmoxLXC infra-runner: reboot-lxc: proxmox VM.PowerMgmt on /vms/100
 permission ProxmoxLXC infra-runner: start-lxc: proxmox VM.PowerMgmt on /vms/100
 permission ProxmoxLXC infra-runner: stop-lxc: proxmox VM.PowerMgmt on /vms/100
 permission ProxmoxLXC storage: adopt-lxc: proxmox VM.Config.Options on /vms/106
+permission ProxmoxLXC storage: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC storage: configure-lxc: proxmox VM.Config.CPU on /vms/106
 permission ProxmoxLXC storage: configure-lxc: proxmox VM.Config.Memory on /vms/106
+permission ProxmoxLXC storage: configure-lxc: proxmox VM.Config.Network on /vms/106
 permission ProxmoxLXC storage: configure-lxc: proxmox VM.Config.Options on /vms/106
 permission ProxmoxLXC storage: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC storage: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/106
@@ -94,8 +104,10 @@ permission ProxmoxLXC storage: reboot-lxc: proxmox VM.PowerMgmt on /vms/106
 permission ProxmoxLXC storage: start-lxc: proxmox VM.PowerMgmt on /vms/106
 permission ProxmoxLXC storage: stop-lxc: proxmox VM.PowerMgmt on /vms/106
 permission ProxmoxLXC tunnel: adopt-lxc: proxmox VM.Config.Options on /vms/101
+permission ProxmoxLXC tunnel: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC tunnel: configure-lxc: proxmox VM.Config.CPU on /vms/101
 permission ProxmoxLXC tunnel: configure-lxc: proxmox VM.Config.Memory on /vms/101
+permission ProxmoxLXC tunnel: configure-lxc: proxmox VM.Config.Network on /vms/101
 permission ProxmoxLXC tunnel: configure-lxc: proxmox VM.Config.Options on /vms/101
 permission ProxmoxLXC tunnel: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC tunnel: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/101
