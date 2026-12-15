@@ -60,15 +60,17 @@ def compare(graph, snapshot, names, kind="ProxmoxExistingVM"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("db", type=Path, help="Control Plane SQLite database, opened read-only")
-    parser.add_argument("stack", choices=["nginx", "k3s"])
+    parser.add_argument("stack", choices=["nginx", "k3s", "guests"])
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1] / "prod" / args.stack
     stack = tomllib.loads((root / "Pome.toml").read_text())["pome"]["name"]
-    rule = tomllib.loads((root / "mamela.require.toml").read_text())["require"][0]
+    rules = tomllib.loads((root / "mamela.require.toml").read_text())["require"]
     candidate = json.load(sys.stdin)
     snapshot = latest(args.db, stack)
     print("Saved observation:", snapshot["asOf"])
-    differences = compare(candidate, snapshot, rule["names"], rule["kind"])
+    differences = []
+    for rule in rules:
+        differences.extend(compare(candidate, snapshot, rule["names"], rule["kind"]))
     if differences:
         print(*differences, sep="\n")
         return 1

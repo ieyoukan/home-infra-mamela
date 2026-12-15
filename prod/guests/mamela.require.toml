@@ -1,0 +1,13 @@
+schema = "mamela-require/v1"
+
+[[require]]
+provider = "proxmox"
+kind = "ProxmoxExistingVM"
+names = ["haos"]
+fields = ["named", "cores", "memoryMib", "diskGib", "onboot", "power"]
+
+[[require]]
+provider = "proxmox"
+kind = "ProxmoxLXC"
+names = ["cdrom", "storage", "infra-runner", "adguard-home", "tunnel"]
+fields = ["named", "cores", "memoryMib", "swapMib", "rootfsGib", "onboot", "power"]

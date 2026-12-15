@@ -1,0 +1,14 @@
+import Home
+import Lxc
+import Mamela
+import Proxmox
+import Vm
+
+fn main() {
+  Mamela.run(|_nodes, providers| {
+    Proxmox.site(providers, Home.site(), |px| {
+      Lxc.containers(px)
+      Vm.appliances(px)
+    })
+  })
+}

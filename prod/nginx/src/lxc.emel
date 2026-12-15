@@ -1,17 +1,8 @@
-## Adopted in place. Leave the network and certificates untouched.
+import Home.Lxc.{running}
 import Mamela
 import Proxmox
 
 pub fn web(px: use Proxmox.NamedLxcs) -> Mamela.Node {
-  ct = Proxmox.Lxc(
-    name: "nginx",
-    vmid: 102,
-    cores: Some(1),
-    memory_mib: Some(218),
-    swap_mib: Some(128),
-    rootfs_gib: Some(8),
-    onboot: Some(True),
-    power: Some(Proxmox.Running),
-  )
+  ct = running("nginx", 102, cores: 1, memory_mib: 218, swap_mib: 128, rootfs_gib: 8)
   px.named_lxc("aduki", ct)
 }
