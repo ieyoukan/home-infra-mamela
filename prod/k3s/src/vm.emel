@@ -33,7 +33,7 @@ pub fn agents(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
         "k3s-worker-1",
         211,
         cores: 5,
-        memory_mib: 16384,
+        memory_mib: 14336,
         disk_gib: 128,
         onboot: True,
         power: Proxmox.Running,
