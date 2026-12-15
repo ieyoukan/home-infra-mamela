@@ -1,0 +1,16 @@
+## Both stacks use the same boundary. Only stack entry points open providers.
+import Proxmox
+import Network.{BRIDGE}
+
+pub fn site() -> Proxmox.Site {
+  Proxmox.Site(
+    node: "monaka",
+    pool: "mamela-lab",
+    disk_storage: "local-lvm",
+    image_storage: "local",
+    bridge: BRIDGE,
+    tag: "mamela-lab",
+    vmid_min: 7000,
+    vmid_max: 7099,
+  )
+}

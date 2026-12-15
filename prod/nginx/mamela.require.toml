@@ -1,0 +1,8 @@
+schema = "mamela-require/v1"
+
+[[require]]
+provider = "proxmox"
+kind = "ProxmoxLXC"
+names = ["nginx"]
+fields = ["named", "cores", "memoryMib", "swapMib", "rootfsGib", "onboot", "power"]
+node_kinds = ["NodePackage", "NodeService", "NodeFile", "NodeAptUpgrades"]

@@ -1,43 +1,24 @@
-## 本番の k3s（HA、組み込みの etcd、server 3 台と worker 1 台）。Terraform が作り、もう管理していない VM を、
-## その場所のまま名指しで見る（段 1、Mamela の docs/design/adopting-existing-machines.md）。
-## 値はどれも書かない: Mamela は何も変えない。proxmox-csi のディスク（scsi1 以降）は Kubernetes のもので、
-## Mamela は観測も変更もしない。中身（アプリ、CSI）は ArgoCD（home-manifest）が管理する。
-## 4 台は Control Plane の site の observe_only にも入れてある（mamelet は観測だけ）。
+## Existing HA cluster. Its token, service unit and config remain untouched.
+import Home
+import Home.Network.{K3S_JOIN}
 import Mamela
 import Proxmox
 import K3s
-
-fn site() -> Proxmox.Site {
-  Proxmox.Site(
-    node: "monaka",
-    pool: "mamela-lab",
-    disk_storage: "local-lvm",
-    image_storage: "local",
-    bridge: "vmbr0",
-    tag: "mamela-lab",
-    vmid_min: 7000,
-    vmid_max: 7099,
-  )
-}
+import Vm
 
 fn main() {
   Mamela.run(|nodes, providers| {
-    Proxmox.site(providers, site(), |px| {
-      s1 = px.named_vm("aduki", Proxmox.existing_vm_of("k3s-server-1", 201))
-      s2 = px.named_vm("anko", Proxmox.existing_vm_of("k3s-server-2", 202))
-      s3 = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-server-3", 203))
-      w1 = px.named_vm("monaka", Proxmox.existing_vm_of("k3s-worker-1", 211))
-      ## 段 5: k3s の版を宣言する（変えると版上げ）。Mamela は token・config.yaml・unit を書かない
-      ## （Mamela の ADR 0019）。版上げは server を 1 台ずつ、etcd の全員が健全なときだけ、承認して行う。
-      ## 版上げの順番は、ここに書いた順（servers の s1, s2, s3、そのあと agents の w1。K3s 0.3.0）。
-      home = K3s.Existing(name: "home", join: "https://192.168.0.200:6443", servers: [s1, s2, s3], agents: [w1])
-      ## K3s の Pome には root を渡さない: 宣言してよいのは、この 4 台の、この 2 つの種類だけ
-      ## （nodes.Nodes、Mamela の ADR 0022）。だから K3s の Pome は信用しなくてよい（[trusted_pomes] に要らない）。
-      with k3s = nodes.Nodes([s1, s2, s3, w1], ["NodeK3sExisting", "NodeK3sExistingLinks"]) {
-        K3s.existing(k3s, home, K3s.release_pinned("v1.37.3+k3s1"))
-        ## kubectl・crictl・ctr を、Ansible が残した版つきの写し（k3s-v1.33.6+k3s1）ではなく、今の k3s に向ける。
-        ## 何も再起動しない。写しは消さない。
-        K3s.existing_links(k3s, home, K3s.cli_links())
+    Proxmox.site(providers, Home.site(), |px| {
+      cluster = K3s.Existing(
+        name: "home",
+        join: K3S_JOIN,
+        servers: Vm.servers(px),
+        agents: Vm.agents(px),
+      )
+      members = List.append(cluster.servers, cluster.agents)
+      with k3s = nodes.Nodes(members, ["NodeK3sExisting", "NodeK3sExistingLinks"]) {
+        K3s.existing(k3s, cluster, K3s.release_pinned("v1.37.3+k3s1"))
+        K3s.existing_links(k3s, cluster, K3s.cli_links())
       }
     })
   })

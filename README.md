@@ -2,36 +2,36 @@
 
 家の Proxmox を [Mamela](https://github.com/ieyoukan/mamela) で管理する宣言。Mamela を実際の家のインフラで動かしている例として公開している。
 
-- ここにある宣言が、家の Control Plane で実際に apply されている（本番の nginx の LXC と k3s クラスタを含む）。どのゲストを Mamela で管理しているかは、このリポジトリで分かる。
+- main にある宣言が、家の Control Plane で実際に apply されている（本番の nginx の LXC と k3s クラスタを含む）。どのゲストを Mamela で管理しているかは、このリポジトリで分かる。
 - 以前の Terraform と Ansible（[home-infra-public](https://github.com/ieyoukan/home-infra-public)）は、もう使っていない（2026-12 にここへ移行した）。k3s のクラスタの中のアプリは、これまでどおり [home-manifests](https://github.com/ieyoukan/home-manifests)（Argo CD）で管理している。
 - Token、鍵、Proxmox の接続先は、ここにはない。どれも Control Plane のホストの設定（`providers.toml`、`site.toml`）にある。
-- PR やコメントを送っても、反映はされない。mamelacd が受け付けるのは、決めた作者の push と、決めた承認者のコメントだけ。
-- PR の commit status とコメントには、mamelacd の plan（どの API を何の値で呼ぶか、guard の結果）がそのまま出る。Mamela が何を確かめてから変えるかの実例として読める。
-
-
-- `main` に push するだけで反映される（mamelacd が 1 分ごとに pull する。Actions は使わず、無効にしてある）。先頭のコミットの作者が `authors` にいれば、plan して承認し、apply する（`sync = "push"`、Mamela の ADR 0014）。結果は commit status（`mamela/<dir>`）に出る。
+- mamelacd は 1 分ごとに main を確認し、許可した作者の push を同期する。Actions は無効にしている。結果は commit status（`mamela/<dir>`）に出る。必要な権限が増えた変更や削除はホスト承認が必要。
 - 管理するのは pool `mamela-lab` の中（今は Control Plane だけ）と、guard の設定で名指しした既存のゲスト（今は aduki の LXC 102 の nginx と、k3s の VM 201〜203・211）だけ。ほかのゲストは Foreign で、読むだけ。名指しの手順と記録は [docs/migration.md](docs/migration.md)。
-- 宣言（Pome のディレクトリ）: `prod/nginx`（本番の 102。引き継いだもので、作り直さない）と `prod/k3s`（本番の k3s。既存のクラスタを引き継いだもので、Mamela は k3s の版と kubectl などのリンクだけを管理し、token・`config.yaml`・unit は書かない。Mamela の ADR 0019）。検証用の `lab/k3s`、`lab/web` は、mochi を片付けたとき（2026-11-23）に VM を Mamela で削除して外した（git の履歴にある）。Pome の名前が stack になる。
+- 同期対象の Pome は `prod/nginx`（本番の 102。引き継いだもので、作り直さない）と `prod/k3s`（本番の k3s。既存のクラスタを引き継いだもので、クラスタ内では Mamela が k3s の版と kubectl などのリンクを管理し、token・`config.yaml`・unit は書かない。Mamela の ADR 0019）。検証用の `lab/k3s`、`lab/web` は、mochi を片付けたとき（2026-11-23）に VM を Mamela で削除して外した（git の履歴にある）。Pome の名前が stack になる。
 - 宣言から消した物の削除は、push では承認されない。status に出る `mamela approve <digest>` を、Control Plane のホストで実行すると削除される（ADR 0013）。
 - Terraform と Ansible は使わない。それらで `terraform apply` やプレイブックを今のノードに流すと、Mamela が上げた k3s の版やリンクが古い状態に戻る。
 
 
-
 ## 編集する場所
 
-`prod/nginx` と `prod/k3s` は、それぞれ独立した宣言（Pome / stack）。宣言を足すときは、ディレクトリを作り、Control Plane の mamelacd の `dirs` に足す。
+`prod/nginx` と `prod/k3s` は、それぞれ独立した宣言（Pome / stack）。どちらも同じリポジトリ内の `prod/common` を参照する。共通 Pome は設定値だけを返し、ルート権限を受け取らない。既存の所有記録と更新順を保つため、スタック名は変えない。`prod/common` は mamelacd の `dirs` に登録しない。共通設定を変更したら必ず両方を[検査する](docs/required-declarations.md)。
 
 | 編集したいもの | 場所 |
 |---|---|
-| 102 の宣言（何を管理するか） | `prod/nginx/src/main.emel` |
+| Proxmox の共通設定（pool、storage、tag、VMID 範囲） | `prod/common/src/lib.emel` |
+| ネットワーク（bridge と k3s の参加先） | `prod/common/src/network.emel`。既存ゲストの IP や NIC は変更しない |
+| nginx の LXC | `prod/nginx/src/lxc.emel` で CPU・メモリ・swap・rootfs・自動起動・電源を指定 |
+| nginx のパッケージ・サービス・ファイル | `prod/nginx/src/main.emel` |
 | 102 の nginx のサイトの設定 | `prod/nginx/files/default`（書いたあと `nginx -t` で確かめ、通れば reload、通らなければ元に戻る） |
+| k3s の VM | `prod/k3s/src/vm.emel` の `server` と `agents` でコア数、メモリ、起動ディスク、自動起動、電源を指定。ディスクは拡張のみ。CPU・メモリの変更は次回起動まで保留される場合がある |
+| 宣言を必須にする範囲 | 各スタックの `mamela.require.toml`。対応版の Control Plane ではホスト側にも `[[declaration]]` を設定できる。編集後は `scripts/check.sh` |
 | k3s の版 | `prod/k3s/src/main.emel` の `K3s.release_pinned("…")` を変え、`mamela pin prod/k3s` で `mamela.sum` を更新して両方を push。server を 1 台ずつ（etcd の全員が健全で、直前に etcd のスナップショットを取ってから）、次に agent を上げる。minor は 1 つずつ |
 | k3s のノードの kubectl・crictl・ctr | `prod/k3s/src/main.emel` の `K3s.existing_links(...)`（k3s を指すリンク。何も再起動しない） |
 | 102 の更新（セキュリティ更新と point release） | 宣言の変更は要らない。新しい更新が出ると plan が版の一覧を示し、承認を待つ（Control Plane のホストで `mamela approve`、または次の push） |
 
 設定ファイルは、そのままのファイルとして編集する。宣言はそれを相対パスで指し、Mamela が評価のときに読む（生成するスクリプトもコミットする生成物もない）。指したファイルはコミットしないと Control Plane で読めない。
 
-宣言は capability で書く（Mamela Pome 0.5.0、Mamela の ADR 0017・0018）。`main` だけが `Mamela.run` から root の `nodes` と `providers` を受け取る。`providers` は Proxmox の Pome に渡し（`Proxmox.site(providers, site(), |px| ...)`）、Pome が自分の provider を開く。Control Plane は、運用者が信用した Pome の版（`mamela.providers.toml` の `[trusted_pomes]`、`Pome.lock` の hash）でなければ警告し、`strict_pins` なら拒否する。`nodes.Machine(node)` はそのマシンだけを開く。レシピ（`fn nginx(m: use Mamela.Packages + Mamela.Services + Mamela.Files)`）は、型に書いた種類しか、渡されたマシンにしか宣言できない（越えればコンパイルで止まる）。何を自動で、何を承認で変えるかは、今までどおり Control Plane の policy が決める。
+宣言は capability で書く（Mamela Pome 0.6.0、Mamela の ADR 0017・0018）。`main` だけが `Mamela.run` から root の `nodes` と `providers` を受け取る。`providers` は Proxmox の Pome に渡し（`Proxmox.site(providers, site(), |px| ...)`）、Pome が自分の provider を開く。Control Plane は、運用者が信用した Pome の版（`mamela.providers.toml` の `[trusted_pomes]`、`Pome.lock` の hash）でなければ警告し、`strict_pins` なら拒否する。`nodes.Machine(node)` はそのマシンだけを開く。レシピ（`fn nginx(m: use Mamela.Packages + Mamela.Services + Mamela.Files)`）は、型に書いた種類しか、渡されたマシンにしか宣言できない（越えればコンパイルで止まる）。何を自動で、何を承認で変えるかは、今までどおり Control Plane の policy が決める。
 
 ## バージョンを更新するとき
 

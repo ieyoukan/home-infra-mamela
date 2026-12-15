@@ -1,0 +1,54 @@
+## Manage scsi0 only. Kubernetes owns the volumes attached by CSI.
+import Mamela
+import Proxmox
+
+## Require a value for every managed property, including False. There is no implicit default.
+fn member(
+  name: String,
+  vmid: Int,
+  cores: Int,
+  memory_mib: Int,
+  disk_gib: Int,
+  onboot: Bool,
+  power: Proxmox.Power,
+) -> Proxmox.ExistingVm {
+  Proxmox.ExistingVm(
+    name:,
+    vmid:,
+    cores: Some(cores),
+    memory_mib: Some(memory_mib),
+    disk_gib: Some(disk_gib),
+    onboot: Some(onboot),
+    power: Some(power),
+  )
+}
+
+fn server(name: String, vmid: Int) -> Proxmox.ExistingVm {
+  member(name, vmid, cores: 2, memory_mib: 8192, disk_gib: 32, onboot: True, power: Proxmox.Running)
+}
+
+## The server order is also the upgrade order.
+pub fn servers(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
+  [
+    px.named_vm("aduki", server("k3s-server-1", 201)),
+    px.named_vm("anko", server("k3s-server-2", 202)),
+    px.named_vm("monaka", server("k3s-server-3", 203)),
+  ]
+}
+
+pub fn agents(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
+  [
+    px.named_vm(
+      "monaka",
+      member(
+        "k3s-worker-1",
+        211,
+        cores: 5,
+        memory_mib: 16384,
+        disk_gib: 128,
+        onboot: True,
+        power: Proxmox.Running,
+      ),
+    ),
+  ]
+}
