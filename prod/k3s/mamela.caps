@@ -27,36 +27,64 @@ operation NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing
 operation ProxmoxExistingVM k3s-server-1: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-1: configure-vm
+operation ProxmoxExistingVM k3s-server-1: grow-vm-disk
 operation ProxmoxExistingVM k3s-server-1: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-1: start-vm
 operation ProxmoxExistingVM k3s-server-1: stop-vm (explicit: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-2: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-2: configure-vm
+operation ProxmoxExistingVM k3s-server-2: grow-vm-disk
 operation ProxmoxExistingVM k3s-server-2: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-2: start-vm
 operation ProxmoxExistingVM k3s-server-2: stop-vm (explicit: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-3: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-3: configure-vm
+operation ProxmoxExistingVM k3s-server-3: grow-vm-disk
 operation ProxmoxExistingVM k3s-server-3: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-server-3: start-vm
 operation ProxmoxExistingVM k3s-server-3: stop-vm (explicit: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-worker-1: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-worker-1: configure-vm
+operation ProxmoxExistingVM k3s-worker-1: grow-vm-disk
 operation ProxmoxExistingVM k3s-worker-1: reboot-vm (explicit: only mamela act --confirm)
+operation ProxmoxExistingVM k3s-worker-1: start-vm
 operation ProxmoxExistingVM k3s-worker-1: stop-vm (explicit: only mamela act --confirm)
 
 permission ProxmoxExistingVM k3s-server-1: adopt-vm: proxmox VM.Config.Options on /vms/201
+permission ProxmoxExistingVM k3s-server-1: configure-vm: proxmox VM.Config.CPU on /vms/201
+permission ProxmoxExistingVM k3s-server-1: configure-vm: proxmox VM.Config.Memory on /vms/201
 permission ProxmoxExistingVM k3s-server-1: configure-vm: proxmox VM.Config.Options on /vms/201
+permission ProxmoxExistingVM k3s-server-1: grow-vm-disk: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
+permission ProxmoxExistingVM k3s-server-1: grow-vm-disk: proxmox VM.Config.Disk on /vms/201
 permission ProxmoxExistingVM k3s-server-1: reboot-vm: proxmox VM.PowerMgmt on /vms/201
+permission ProxmoxExistingVM k3s-server-1: start-vm: proxmox VM.PowerMgmt on /vms/201
 permission ProxmoxExistingVM k3s-server-1: stop-vm: proxmox VM.PowerMgmt on /vms/201
 permission ProxmoxExistingVM k3s-server-2: adopt-vm: proxmox VM.Config.Options on /vms/202
+permission ProxmoxExistingVM k3s-server-2: configure-vm: proxmox VM.Config.CPU on /vms/202
+permission ProxmoxExistingVM k3s-server-2: configure-vm: proxmox VM.Config.Memory on /vms/202
 permission ProxmoxExistingVM k3s-server-2: configure-vm: proxmox VM.Config.Options on /vms/202
+permission ProxmoxExistingVM k3s-server-2: grow-vm-disk: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
+permission ProxmoxExistingVM k3s-server-2: grow-vm-disk: proxmox VM.Config.Disk on /vms/202
 permission ProxmoxExistingVM k3s-server-2: reboot-vm: proxmox VM.PowerMgmt on /vms/202
+permission ProxmoxExistingVM k3s-server-2: start-vm: proxmox VM.PowerMgmt on /vms/202
 permission ProxmoxExistingVM k3s-server-2: stop-vm: proxmox VM.PowerMgmt on /vms/202
 permission ProxmoxExistingVM k3s-server-3: adopt-vm: proxmox VM.Config.Options on /vms/203
+permission ProxmoxExistingVM k3s-server-3: configure-vm: proxmox VM.Config.CPU on /vms/203
+permission ProxmoxExistingVM k3s-server-3: configure-vm: proxmox VM.Config.Memory on /vms/203
 permission ProxmoxExistingVM k3s-server-3: configure-vm: proxmox VM.Config.Options on /vms/203
+permission ProxmoxExistingVM k3s-server-3: grow-vm-disk: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
+permission ProxmoxExistingVM k3s-server-3: grow-vm-disk: proxmox VM.Config.Disk on /vms/203
 permission ProxmoxExistingVM k3s-server-3: reboot-vm: proxmox VM.PowerMgmt on /vms/203
+permission ProxmoxExistingVM k3s-server-3: start-vm: proxmox VM.PowerMgmt on /vms/203
 permission ProxmoxExistingVM k3s-server-3: stop-vm: proxmox VM.PowerMgmt on /vms/203
 permission ProxmoxExistingVM k3s-worker-1: adopt-vm: proxmox VM.Config.Options on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: configure-vm: proxmox VM.Config.CPU on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: configure-vm: proxmox VM.Config.Memory on /vms/211
 permission ProxmoxExistingVM k3s-worker-1: configure-vm: proxmox VM.Config.Options on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: grow-vm-disk: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
+permission ProxmoxExistingVM k3s-worker-1: grow-vm-disk: proxmox VM.Config.Disk on /vms/211
 permission ProxmoxExistingVM k3s-worker-1: reboot-vm: proxmox VM.PowerMgmt on /vms/211
+permission ProxmoxExistingVM k3s-worker-1: start-vm: proxmox VM.PowerMgmt on /vms/211
 permission ProxmoxExistingVM k3s-worker-1: stop-vm: proxmox VM.PowerMgmt on /vms/211
 permission observing: proxmox Datastore.Audit on /storage/{imageStorage}
 permission observing: proxmox Pool.Audit on /pool/{pool}

@@ -9,3 +9,7 @@ target = "wasm"
 [dependencies]
 "github.com/ieyoukan/mamela/pome/mamela" = "v0.6.0"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.3.3"
+"github.com/ieyoukan/home-infra-mamela/prod/common" = "v0.1.0"
+
+[replace]
+"github.com/ieyoukan/home-infra-mamela/prod/common" = { path = "../common" }

@@ -1,0 +1,3 @@
+## Shared bridge and the existing cluster endpoint. These do not change guest NICs.
+pub const BRIDGE = "vmbr0"
+pub const K3S_JOIN = "https://192.168.0.200:6443"
