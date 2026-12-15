@@ -2,15 +2,15 @@
 
 ## 変更前の確認
 
-共通の site とネットワーク、k3s の VM、nginx の LXC とサービスはファイルを分けている。実行単位は従来どおり `prod/k3s` と `prod/nginx`。両スタックとも Proxmox Pome 0.3.3 の公開版を使う。ローカル参照の解決には `prod/common` を含む checkout が必要。
+共通の site とネットワーク、k3s の VM、nginx の LXC とサービスはファイルを分けている。実行単位は `prod/k3s`、`prod/nginx`、`prod/guests`。全スタックで Proxmox Pome 0.3.3 の公開版を使う。ローカル参照の解決には `prod/common` を含む checkout が必要。
 
 1. Mamela の必須宣言対応版と、その `toolchain.lock` に一致する Emela と Wasmtime を用意する。宣言は Control Plane の Emela 0.29.0 でも動く。0.29.1 への更新は Mamela バイナリとツールチェーンを一緒に切り替える。
-2. `scripts/check.sh` で両スタックの pin と capability を照合する。必須宣言を無視する旧バイナリも検出する。検証はオフラインで実行する。
+2. `scripts/check.sh` で全スタックの pin と capability を照合する。必須宣言を無視する旧バイナリも検出する。検証はオフラインで実行する。
 3. 初めて管理する項目は、Control Plane 上でレビュー済みのグラフと保存済み観測値を突き合わせる。Python 3.11 以降が必要。DB は読み取り専用で開く。DB やホストの設定、グラフの出力は Git に置かない。
 
 ```sh
 set -eo pipefail
-for stack in k3s nginx; do
+for stack in k3s nginx guests; do
   mamela eval --json "prod/$stack" | python3 scripts/verify_baseline.py "$MAMELA_DB" "$stack"
 done
 ```

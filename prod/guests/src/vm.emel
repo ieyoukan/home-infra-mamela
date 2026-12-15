@@ -1,0 +1,16 @@
+import Home.Vm.{member}
+import Proxmox
+
+## HAOS manages its own OS. Manage only its existing virtual hardware and power.
+pub fn appliances(px: use Proxmox.NamedVms) {
+  haos = member(
+    "haos",
+    105,
+    cores: 2,
+    memory_mib: 4096,
+    disk_gib: 32,
+    onboot: True,
+    power: Proxmox.Running,
+  )
+  _ = px.named_vm("aduki", haos)
+}

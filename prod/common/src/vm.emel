@@ -1,0 +1,22 @@
+import Proxmox
+
+## Require a value for every managed property, including False. There is no implicit default.
+pub fn member(
+  name: String,
+  vmid: Int,
+  cores: Int,
+  memory_mib: Int,
+  disk_gib: Int,
+  onboot: Bool,
+  power: Proxmox.Power,
+) -> Proxmox.ExistingVm {
+  Proxmox.ExistingVm(
+    name:,
+    vmid:,
+    cores: Some(cores),
+    memory_mib: Some(memory_mib),
+    disk_gib: Some(disk_gib),
+    onboot: Some(onboot),
+    power: Some(power),
+  )
+}

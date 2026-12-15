@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Check the two production declarations offline. No API, approval or apply.
+# Check all production declarations offline. No API, approval or apply.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export EMELA_POMEPROXY=off
-for dir in prod/nginx prod/k3s; do
+for dir in prod/nginx prod/k3s prod/guests; do
   test -s "$dir/mamela.require.toml" || { echo "Missing $dir/mamela.require.toml" >&2; exit 1; }
   mamela pin --check "$dir"
   mamela caps --check "$dir"
