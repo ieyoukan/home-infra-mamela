@@ -1,6 +1,7 @@
 import Proxmox
+import Network.{BRIDGE, profile}
 
-## Require a value for every managed property, including False. There is no implicit default.
+## Cloud-init IPv4 is opt-in. Appliances such as HAOS own their OS network settings.
 pub fn member(
   name: String,
   vmid: Int,
@@ -9,14 +10,9 @@ pub fn member(
   disk_gib: Int,
   onboot: Bool,
   power: Proxmox.Power,
+  cloud_init: Bool,
 ) -> Proxmox.ExistingVm {
-  Proxmox.ExistingVm(
-    name:,
-    vmid:,
-    cores: Some(cores),
-    memory_mib: Some(memory_mib),
-    disk_gib: Some(disk_gib),
-    onboot: Some(onboot),
-    power: Some(power),
-  )
+  vm = Proxmox.managed_vm(name, vmid, cores, memory_mib, disk_gib, onboot, power)
+  address = if cloud_init { Some(profile(name)) } else { None }
+  Proxmox.ExistingVm(bridge: Some(BRIDGE), ipv4: address, ..vm)
 }

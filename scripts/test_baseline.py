@@ -37,6 +37,34 @@ class BaselineTest(unittest.TestCase):
         self.obj["state"]["swapMiB"] = 128
         self.assertEqual(len(compare(self.graph, self.snap, ["web"], "ProxmoxLXC")), 1)
 
+    def test_cloud_init_and_bridge(self):
+        self.vm["bridge"] = "vmbr0"
+        state = self.obj["state"]
+        state["net0"] = "virtio=fake,bridge=vmbr0"
+        self.assertEqual(compare(self.graph, self.snap, ["web"]), [])
+        self.vm["ipv4"] = "site:web.ipv4"
+        state["ipconfig0"] = "gw=192.0.2.1,ip=192.0.2.2/24"
+        b = dict(kind="ProxmoxExistingVM", name="web", field="ipv4",
+                 value="192.0.2.2/24 via 192.0.2.1")
+        for bindings in [[], [b, b], [dict(b, name="other")]]:
+            with self.assertRaises(ValueError):
+                compare(self.graph, self.snap, ["web"], bindings=bindings)
+        self.assertEqual(compare(self.graph, self.snap, ["web"], bindings=[b]), [])
+        b["value"] = "dhcp"
+        self.assertEqual(compare(self.graph, self.snap, ["web"], bindings=[b]),
+                         ["web IPv4 differs"])
+        state["net0"] += ",bridge=vmbr0"
+        with self.assertRaises(ValueError):
+            compare(self.graph, self.snap, ["web"], bindings=[b])
+
+    def test_lxc_network(self):
+        from verify_baseline import check_network
+        spec = dict(bridge="vmbr0", ipv4="site:web.ipv4")
+        state = dict(net0="name=eth0,hwaddr=fake,bridge=vmbr1,ip=dhcp")
+        b = dict(kind="ProxmoxLXC", name="web", field="ipv4", value="dhcp")
+        self.assertEqual(check_network("ProxmoxLXC", "web", spec, state, [b]),
+                         ["web bridge differs"])
+
     def test_wrong_or_foreign_vm(self):
         for change in [dict(ids=dict(node="pve", vmid="161")), dict(owned=False),
                        dict(state=dict(pending=["cores"]))]:

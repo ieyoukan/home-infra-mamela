@@ -5,5 +5,5 @@ emela = "0.29.0"
 module = "Home"
 
 [dependencies]
-"github.com/ieyoukan/mamela-proxmox/pome" = "v0.3.3"
+"github.com/ieyoukan/mamela-proxmox/pome" = "v0.4.1"
 "github.com/ieyoukan/mamela/pome/mamela" = "v0.6.0"

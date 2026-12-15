@@ -2,7 +2,7 @@
 
 一般的な進め方と安全の約束は、Mamela の [docs/design/adopting-existing-machines.md](https://github.com/ieyoukan/mamela/blob/main/docs/design/adopting-existing-machines.md) にあります。この文書には、このクラスタに固有のこと（どのゲストを、どの順で移すか）を書きます。
 
-前提:
+## 計画当初の前提（2026-11）
 
 - Terraform（TF Cloud の workspace `home-infra`）の state は古く、使っていません。ゲストは Terraform に管理されていないものとして扱います。移す前に、その workspace が apply しないこと（自動の apply が止まっていること）を確かめます。
 - 検証環境の境界（mochi、pool `mamela-lab`、VMID 7000〜7099）の外には、読む以外のことをしていません。本番のゲストを境界に入れるのは、ゲストごとに人が決めます（境界に名指しで足す、Token の ACL を足す）。
@@ -47,3 +47,4 @@ HAOS と truenas はアプライアンスなので、中は管理しません。
 | 2026-11-23 | 102 | 中を見る | `mamela controlplane enroll` のスクリプトを `pct push`・`pct exec` で実行し、mamelet 0.11.0 を入れた。nginx、サービス、サイトの設定（バイト単位）が in sync。更新は、一覧が 373 日古く Blocked（observe-only では読み直さない） |
 | 2026-11-23 | 102 | 任せる | `observe_only` から外した。mamelet が一覧を読み直し、plan が 106 の更新（nginx 1.26.3-3+deb13u1 → deb13u11、openssl 3.5.1 → 3.5.9、systemd、libc6、postfix など。導入・削除なし）を示し、承認して apply した。nginx はパッケージの postinst で 1 秒以内に再起動した。外から 2 つのサイトが応答することを確かめた。wtmpdb の更新で `wtmpdb-rotate.timer` が消え、systemd に failed として残っている（害はない。`systemctl reset-failed` で消える） |
 | 2026-11-23 | （Control Plane） | 移動 | mochi を片付けるため、lab の VM 4 台を Mamela で削除し（宣言から外して、ホストで承認）、テンプレートを `delete-template`、検証用の LXC 2 台を `delete-lxc` で消した。Control Plane（7006）を monaka に移した（QEMU の版の違いでライブマイグレーションできず、止めて移した。約 4 分）。guard の境界のノードを monaka にした |
+| 2026-12-16 | HAOS、storage、cdrom、infra-runner、adguard-home、tunnel | 引き継ぐ | 稼働中の VM 1 台と LXC 5 台を個別に名指しし、観測とプレビューの後に adopt。説明とタグに所有記録を追加し、再起動せずに `prod/guests` を同期対象にした。ゲスト内の OS やアプリは変更していない |

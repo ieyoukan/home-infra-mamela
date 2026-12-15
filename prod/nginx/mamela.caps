@@ -26,8 +26,10 @@ operation ProxmoxLXC nginx: start-lxc
 operation ProxmoxLXC nginx: stop-lxc (explicit: only mamela act --confirm)
 
 permission ProxmoxLXC nginx: adopt-lxc: proxmox VM.Config.Options on /vms/102
+permission ProxmoxLXC nginx: configure-lxc: proxmox SDN.Use on /sdn/zones/localnetwork/vmbr0
 permission ProxmoxLXC nginx: configure-lxc: proxmox VM.Config.CPU on /vms/102
 permission ProxmoxLXC nginx: configure-lxc: proxmox VM.Config.Memory on /vms/102
+permission ProxmoxLXC nginx: configure-lxc: proxmox VM.Config.Network on /vms/102
 permission ProxmoxLXC nginx: configure-lxc: proxmox VM.Config.Options on /vms/102
 permission ProxmoxLXC nginx: grow-lxc-rootfs: proxmox Datastore.AllocateSpace on /storage/{diskStorage}
 permission ProxmoxLXC nginx: grow-lxc-rootfs: proxmox VM.Config.Disk on /vms/102

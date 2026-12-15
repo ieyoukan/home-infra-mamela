@@ -1,3 +1,8 @@
-## Shared bridge and the existing cluster endpoint. These do not change guest NICs.
+## The primary NIC bridge and the existing cluster endpoint.
 pub const BRIDGE = "vmbr0"
 pub const K3S_JOIN = "https://192.168.0.200:6443"
+
+## A guest's private IPv4 profile is resolved by this stack's Control Plane.
+pub fn profile(name: String) -> String {
+  "site:#{name}.ipv4"
+}

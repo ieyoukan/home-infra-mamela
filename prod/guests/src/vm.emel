@@ -11,6 +11,7 @@ pub fn appliances(px: use Proxmox.NamedVms) {
     disk_gib: 32,
     onboot: True,
     power: Proxmox.Running,
+    cloud_init: False,
   )
   _ = px.named_vm("aduki", haos)
 }

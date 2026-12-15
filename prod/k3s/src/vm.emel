@@ -4,7 +4,16 @@ import Mamela
 import Proxmox
 
 fn server(name: String, vmid: Int) -> Proxmox.ExistingVm {
-  member(name, vmid, cores: 2, memory_mib: 8192, disk_gib: 32, onboot: True, power: Proxmox.Running)
+  member(
+    name,
+    vmid,
+    cores: 2,
+    memory_mib: 8192,
+    disk_gib: 32,
+    onboot: True,
+    power: Proxmox.Running,
+    cloud_init: True,
+  )
 }
 
 ## The server order is also the upgrade order.
@@ -28,6 +37,7 @@ pub fn agents(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
         disk_gib: 128,
         onboot: True,
         power: Proxmox.Running,
+        cloud_init: True,
       ),
     ),
   ]
