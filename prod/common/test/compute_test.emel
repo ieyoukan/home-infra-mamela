@@ -1,0 +1,54 @@
+import Compute.{Shape}
+import Lxc
+import Network.{BRIDGE, SiteProfile, GuestManaged}
+import Proxmox
+import Std.Cause
+import Std.Exit
+import Vm
+
+@test
+fn existing_guests_share_capacity_only() {
+  size = Shape(cpu: 2, memory_mib: 1024, root_gib: 12)
+  vm = Vm.member("sample", 9001, size, True, Proxmox.Running, SiteProfile)
+  ct = Lxc.running("sample", 9002, size, swap_mib: 0)
+  assert vm.cores == Some(2)
+  assert vm.memory_mib == Some(1024)
+  assert vm.disk_gib == Some(12)
+  assert ct.cores == vm.cores
+  assert ct.memory_mib == vm.memory_mib
+  assert ct.rootfs_gib == vm.disk_gib
+  assert ct.swap_mib == Some(0)
+  assert vm.ipv4 == Some("site:sample.ipv4")
+  assert ct.ipv4 == vm.ipv4
+  assert ct.bridge == Some(BRIDGE)
+}
+
+@test
+fn guest_owned_ipv4_is_absent_even_with_a_bridge() {
+  size = Shape(cpu: 2, memory_mib: 1024, root_gib: 12)
+  vm = Vm.member("appliance", 9001, size, True, Proxmox.Running, GuestManaged)
+  assert vm.bridge == Some(BRIDGE)
+  assert vm.ipv4 == None
+}
+
+@test
+fn both_adapters_reject_invalid_capacity() {
+  size = Shape(cpu: 1, memory_mib: 128, root_gib: 8)
+  [Shape(cpu: 0, ..size), Shape(memory_mib: -1, ..size), Shape(root_gib: 0, ..size)].each(|bad| {
+    vm = Exit.attempt(|| Vm.member("sample", 9001, bad, True, Proxmox.Running, SiteProfile)) match {
+      Exit.Success(_)     -> ""
+      Exit.Failure(cause) -> Cause.to_string(cause)
+    }
+    assert vm.contains("positive")
+    ct = Exit.attempt(|| Lxc.running("sample", 9002, bad, swap_mib: 0)) match {
+      Exit.Success(_)     -> ""
+      Exit.Failure(cause) -> Cause.to_string(cause)
+    }
+    assert ct.contains("positive")
+  })
+  swap = Exit.attempt(|| Lxc.running("sample", 9002, size, swap_mib: -1)) match {
+    Exit.Success(_)     -> ""
+    Exit.Failure(cause) -> Cause.to_string(cause)
+  }
+  assert swap.contains("swap_mib")
+}

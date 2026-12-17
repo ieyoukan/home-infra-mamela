@@ -20,6 +20,7 @@
 |---|---|
 | Proxmox の共通設定（pool、storage、tag、VMID 範囲） | `prod/common/src/lib.emel` |
 | ネットワーク（主 NIC の bridge、IPv4 参照、k3s の参加先） | `prod/common/src/network.emel`。IPv4 とゲートウェイはホスト側の `site.toml` に宣言。[変更手順](docs/required-declarations.md#network)を参照 |
+| 共通の容量指定 | `prod/common/src/compute.emel` の `Home.Compute.Shape`。CPU、メモリ（MiB）、起動ディスク（GiB）を指定する |
 | 既存 VM と LXC の共通設定 | `prod/common/src/vm.emel` と `prod/common/src/lxc.emel` |
 | HAOS の VM と既存の LXC | `prod/guests/src/vm.emel` と `prod/guests/src/lxc.emel`。ゲスト内の OS とアプリ、データの管理は含まない |
 | nginx の LXC | `prod/nginx/src/lxc.emel` で CPU・メモリ・swap・rootfs・自動起動・電源を指定 |
@@ -34,6 +35,16 @@
 設定ファイルは、そのままのファイルとして編集する。宣言はそれを相対パスで指し、Mamela が評価のときに読む（生成するスクリプトもコミットする生成物もない）。指したファイルはコミットしないと Control Plane で読めない。
 
 宣言は capability で書く（Mamela Pome 0.6.0、Mamela の ADR 0017・0018）。`main` だけが `Mamela.run` から root の `nodes` と `providers` を受け取る。`providers` は Proxmox の Pome に渡し（`Proxmox.site(providers, site(), |px| ...)`）、Pome が自分の provider を開く。Control Plane は、運用者が信用した Pome の版（`mamela.providers.toml` の `[trusted_pomes]`、`Pome.lock` の hash）でなければ警告し、`strict_pins` なら拒否する。`nodes.Machine(node)` はそのマシンだけを開く。レシピ（`fn nginx(m: use Mamela.Packages + Mamela.Services + Mamela.Files)`）は、型に書いた種類しか、渡されたマシンにしか宣言できない（越えればコンパイルで止まる）。何を自動で、何を承認で変えるかは、今までどおり Control Plane の policy が決める。
+
+## 変更と権限をレビューする
+
+```sh
+scripts/check.sh
+python3 scripts/permissions.py k3s
+python3 scripts/permissions.py nginx --resource 'NodeService nginx/nginx'
+```
+
+設定を変えないリファクタリングでは `scripts/check.sh --same-as origin/main` を使う。3 スタックの名前、Graph 全体と capability を変更前と照合する。CPU の変更や起動ディスクの縮小指定では必要権限が同じ場合があるため、権限だけで同等性を判断できない。[実験結果と読み方](docs/required-declarations.md#review)を参照。
 
 ## バージョンを更新するとき
 

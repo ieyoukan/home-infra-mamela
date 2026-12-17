@@ -1,0 +1,10 @@
+## Capacity of an existing machine. The root disk excludes any attached data
+## volumes. Placement, identity, power and OS ownership belong to the adapter.
+pub type Shape(cpu: Int, memory_mib: Int, root_gib: Int)
+
+## Validate at both adapter boundaries, including directly constructed shapes.
+pub fn validate(size: Shape) -> () uses {} {
+  if size.cpu < 1 || size.memory_mib < 1 || size.root_gib < 1 {
+    panic("Compute.Shape needs positive cpu, memory_mib and root_gib.")
+  }
+}

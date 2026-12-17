@@ -1,18 +1,22 @@
+import Compute
+import Network.{BRIDGE, IPv4, SiteProfile, GuestManaged, profile}
 import Proxmox
-import Network.{BRIDGE, profile}
 
-## Cloud-init IPv4 is opt-in. Appliances such as HAOS own their OS network settings.
+## Only the boot disk is managed here. The appliance can retain ownership
+## of its IP configuration while Mamela still manages the primary bridge.
 pub fn member(
   name: String,
   vmid: Int,
-  cores: Int,
-  memory_mib: Int,
-  disk_gib: Int,
+  size: Compute.Shape,
   onboot: Bool,
   power: Proxmox.Power,
-  cloud_init: Bool,
+  ipv4: IPv4,
 ) -> Proxmox.ExistingVm {
-  vm = Proxmox.managed_vm(name, vmid, cores, memory_mib, disk_gib, onboot, power)
-  address = if cloud_init { Some(profile(name)) } else { None }
+  Compute.validate(size)
+  vm = Proxmox.managed_vm(name, vmid, size.cpu, size.memory_mib, size.root_gib, onboot, power)
+  address = ipv4 match {
+    SiteProfile  -> Some(profile(name))
+    GuestManaged -> None
+  }
   Proxmox.ExistingVm(bridge: Some(BRIDGE), ipv4: address, ..vm)
 }

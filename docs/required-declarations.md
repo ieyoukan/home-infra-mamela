@@ -48,3 +48,39 @@ VM の kind は `ProxmoxExistingVM`。同じスタックの `[[declaration.requi
 通常の変更では `vm.emel` または `lxc.emel` の値を編集して `scripts/check.sh` を実行する。既存 VM は再作成しない。起動ディスクは拡張だけで、ゲスト内のパーティションやファイルシステムは別途確認する。CPU、メモリの変更に再起動が必要な場合は別の明示操作として扱う。CSI のボリュームは管理しない。
 
 k3s のバージョンを変えるときは `mamela pin prod/k3s` で sha256 を更新する。既存クラスタの参加トークン、config.yaml、unit、ノードの追加・離脱はこの宣言の管理範囲外。クラスタ内のアプリは引き続き Argo CD が管理する。
+
+<a id="review"></a>
+## 既存ゲストの Compute と権限レビュー
+
+同じ容量指定を VM と LXC に渡せる。`Home.Compute.Shape(cpu: 2, memory_mib: 1024, root_gib: 12)` の `root_gib` は VM の起動ディスク、LXC の rootfs を指す。Kubernetes が接続した追加ボリュームは含まない。swap は LXC 固有でゼロも許す。VM の `Network.SiteProfile` はホスト側の IPv4 参照を指定し、`Network.GuestManaged` は IPv4 フィールド自体を省く。どちらも主 NIC の bridge を維持する。
+
+これはこのリポジトリの既存ゲストに限定した型である。VMID、配置、起動条件を保ち、権限を持たない `prod/common` から値を返す。実際の宣言は従来の `Proxmox.NamedVms`、`Proxmox.NamedLxcs` に限定する。新規 VM 作成用のイメージ指定、置き換え、OS の再構築権限は加えない。将来共通 Pome を採用するときも、既存の ID、OS の管理範囲、ネットワーク、起動ディスクと追加ディスクを区別できる版を選ぶ。
+
+### どの差分を見るか
+
+`scripts/check.sh` は Python 3.11 以降を使う。クラスタ全体で VMID が重複していないこと、HAOS には IPv4 を書かず、ほかの既存ゲストは自身の site 参照を使うことを検査する。新しく OS 側で IPv4 を管理する機器を加える場合は、その管理範囲も合わせてレビューする。
+
+`--same-as` はローカルにある比較元のコミットを一時ディレクトリに展開し、同じ評価器で旧宣言と作業ツリーを比較する。Graph のリソース・値・依存関係に加え、スタック名と `mamela check --diff` も確認する。実際に設定を変える PR では通常の `scripts/check.sh` と個別の差分確認を使う。
+
+| 一時コピーに加えた変更 | オフラインで確認した結果 |
+|---|---|
+| LXC の CPU を 1 から 2 にする | Graph が変わる。権限差分は空 |
+| 既存 VM の起動ディスクを 32 GiB から 16 GiB にする | Graph が変わる。権限差分は空。縮小は provider の未対応操作であり、適用可能とは判断できない |
+| HAOS の IPv4 をサイト管理にする | configure-vm に VM.Config.Cloudinit が増える。従来の lock とゲスト検査で検出する |
+| k3s の VM で IPv4 を管理対象から外す | 必須フィールドが欠け、評価時に MAM-EVAL-0702 となる |
+| root_gib を 0 にする | 共通型の検査で評価が停止する |
+| 他スタックと同じ VMID を宣言する | 各スタックの評価だけでは衝突を判定できない。全体検査で拒否する |
+
+### どの権限が関係するか
+
+`python3 scripts/permissions.py guests` は `mamela check --json` の capability を、観測、リソースごとの操作と要求、順序にまとめる。`--resource 'NodeService nginx/nginx'` のように `mamela caps` の完全なリソース ID で絞れる。lock が一致しないときは要約を止める。
+
+- `Observation` はスタックの観測時に必要な権限。波括弧の残る対象は実環境で確認する。
+- `only mamela act --confirm` の操作には別途明示的な実行が必要。権限名だけを見ると、通常の起動と明示操作の停止の両方で同じ `VM.PowerMgmt` が現れる。
+- ノード操作は承認された試行の条件や常時修復を許す条件も読む。今回の操作は plan、実際の権限はホスト側の ACL で確認する。表示だけで権限を付与したり lock を更新したりしない。
+
+```sh
+scripts/check.sh --same-as origin/main
+python3 -m unittest discover -s scripts
+(cd prod/common && emela pome verify && emela test && emela test --target wasm)
+```

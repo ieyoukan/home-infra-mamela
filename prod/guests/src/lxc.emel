@@ -1,23 +1,24 @@
+import Home.Compute.{Shape}
 import Home.Lxc.{running}
 import Proxmox
 
 fn small(name: String, vmid: Int) -> Proxmox.Lxc {
-  running(name, vmid, cores: 1, memory_mib: 512, swap_mib: 512, rootfs_gib: 8)
+  running(name, vmid, size: Shape(cpu: 1, memory_mib: 512, root_gib: 8), swap_mib: 512)
 }
 
 pub fn containers(px: use Proxmox.NamedLxcs) {
   _ = px.named_lxc(
     "aduki",
-    running("cdrom", 107, cores: 1, memory_mib: 1024, swap_mib: 512, rootfs_gib: 32),
+    running("cdrom", 107, size: Shape(cpu: 1, memory_mib: 1024, root_gib: 32), swap_mib: 512),
   )
   _ = px.named_lxc(
     "monaka",
-    running("storage", 106, cores: 2, memory_mib: 2048, swap_mib: 1024, rootfs_gib: 10),
+    running("storage", 106, size: Shape(cpu: 2, memory_mib: 2048, root_gib: 10), swap_mib: 1024),
   )
   _ = px.named_lxc("anko", small("infra-runner", 100))
   _ = px.named_lxc(
     "aduki",
-    running("adguard-home", 301, cores: 1, memory_mib: 512, swap_mib: 512, rootfs_gib: 20),
+    running("adguard-home", 301, size: Shape(cpu: 1, memory_mib: 512, root_gib: 20), swap_mib: 512),
   )
   _ = px.named_lxc("anko", small("tunnel", 101))
 }

@@ -1,8 +1,9 @@
+import Home.Compute.{Shape}
 import Home.Lxc.{running}
 import Mamela
 import Proxmox
 
 pub fn web(px: use Proxmox.NamedLxcs) -> Mamela.Node {
-  ct = running("nginx", 102, cores: 1, memory_mib: 218, swap_mib: 128, rootfs_gib: 8)
+  ct = running("nginx", 102, size: Shape(cpu: 1, memory_mib: 218, root_gib: 8), swap_mib: 128)
   px.named_lxc("aduki", ct)
 }
