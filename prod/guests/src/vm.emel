@@ -1,3 +1,5 @@
+import Home.Compute.{Shape}
+import Home.Network
 import Home.Vm.{member}
 import Proxmox
 
@@ -6,12 +8,10 @@ pub fn appliances(px: use Proxmox.NamedVms) {
   haos = member(
     "haos",
     105,
-    cores: 2,
-    memory_mib: 4096,
-    disk_gib: 32,
+    size: Shape(cpu: 2, memory_mib: 4096, root_gib: 32),
     onboot: True,
     power: Proxmox.Running,
-    cloud_init: False,
+    ipv4: Network.GuestManaged,
   )
   _ = px.named_vm("aduki", haos)
 }

@@ -20,13 +20,14 @@
 |---|---|
 | Proxmox の共通設定（pool、storage、tag、VMID 範囲） | `prod/common/src/lib.emel` |
 | ネットワーク（主 NIC の bridge、IPv4 参照、k3s の参加先） | `prod/common/src/network.emel`。IPv4 とゲートウェイはホスト側の `site.toml` に宣言。[変更手順](docs/required-declarations.md#network)を参照 |
+| 共通の容量指定 | `prod/common/src/compute.emel` の `Home.Compute.Shape`。CPU、メモリ（MiB）、起動ディスク（GiB）を指定する |
 | 既存 VM と LXC の共通設定 | `prod/common/src/vm.emel` と `prod/common/src/lxc.emel` |
 | HAOS の VM と既存の LXC | `prod/guests/src/vm.emel` と `prod/guests/src/lxc.emel`。ゲスト内の OS とアプリ、データの管理は含まない |
 | nginx の LXC | `prod/nginx/src/lxc.emel` で CPU・メモリ・swap・rootfs・自動起動・電源を指定 |
 | nginx のパッケージ・サービス・ファイル | `prod/nginx/src/main.emel` |
 | 102 の nginx のサイトの設定 | `prod/nginx/files/default`（書いたあと `nginx -t` で確かめ、通れば reload、通らなければ元に戻る） |
 | k3s の VM | `prod/k3s/src/vm.emel` の `server` と `agents` でコア数、メモリ、起動ディスク、自動起動、電源を指定。ディスクは拡張のみ。CPU・メモリの変更は次回起動まで保留される場合がある |
-| 宣言を必須にする範囲 | 各スタックの `mamela.require.toml`。本番の Control Plane でも `[[declaration]]` を強制する。編集後は `scripts/check.sh` |
+| 宣言を必須にする範囲 | 各スタックの `mamela.require.toml`。本番の Control Plane でも `[[declaration]]` を強制する。編集後は `mamela-proxmox-review prod/nginx prod/k3s prod/guests` |
 | k3s の版 | `prod/k3s/src/main.emel` の `K3s.release_pinned("…")` を変え、`mamela pin prod/k3s` で `mamela.sum` を更新して両方を push。server を 1 台ずつ（etcd の全員が健全で、直前に etcd のスナップショットを取ってから）、次に agent を上げる。minor は 1 つずつ |
 | k3s のノードの kubectl・crictl・ctr | `prod/k3s/src/main.emel` の `K3s.existing_links(...)`（k3s を指すリンク。何も再起動しない） |
 | 102 の更新（セキュリティ更新と point release） | 宣言の変更は要らない。新しい更新が出ると plan が版の一覧を示し、承認を待つ（Control Plane のホストで `mamela approve`、または次の push） |
@@ -34,6 +35,18 @@
 設定ファイルは、そのままのファイルとして編集する。宣言はそれを相対パスで指し、Mamela が評価のときに読む（生成するスクリプトもコミットする生成物もない）。指したファイルはコミットしないと Control Plane で読めない。
 
 宣言は capability で書く（Mamela Pome 0.6.0、Mamela の ADR 0017・0018）。`main` だけが `Mamela.run` から root の `nodes` と `providers` を受け取る。`providers` は Proxmox の Pome に渡し（`Proxmox.site(providers, site(), |px| ...)`）、Pome が自分の provider を開く。Control Plane は、運用者が信用した Pome の版（`mamela.providers.toml` の `[trusted_pomes]`、`Pome.lock` の hash）でなければ警告し、`strict_pins` なら拒否する。`nodes.Machine(node)` はそのマシンだけを開く。レシピ（`fn nginx(m: use Mamela.Packages + Mamela.Services + Mamela.Files)`）は、型に書いた種類しか、渡されたマシンにしか宣言できない（越えればコンパイルで止まる）。何を自動で、何を承認で変えるかは、今までどおり Control Plane の policy が決める。
+
+## 変更と権限をレビューする
+
+[検査ツールの準備](docs/required-declarations.md#review-tools)を済ませ、リポジトリ直下で実行する。
+
+```sh
+mamela-proxmox-review prod/nginx prod/k3s prod/guests
+mamela check --review prod/k3s
+mamela check --review --resource 'NodeService nginx/nginx' prod/nginx
+```
+
+設定を変えないリファクタリングでは `mamela-proxmox-review --same-as origin/main prod/nginx prod/k3s prod/guests` を使う。3 スタックの名前、Graph 全体と capability を変更前と照合する。CPU の変更や起動ディスクの縮小指定では必要権限が同じ場合があるため、権限だけで同等性を判断できない。[実験結果と読み方](docs/required-declarations.md#review)を参照。
 
 ## バージョンを更新するとき
 

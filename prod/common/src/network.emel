@@ -6,3 +6,10 @@ pub const K3S_JOIN = "https://192.168.0.200:6443"
 pub fn profile(name: String) -> String {
   "site:#{name}.ipv4"
 }
+
+## Who configures IPv4 inside an existing VM. The primary bridge is managed
+## in either case. GuestManaged does not imply DHCP.
+pub enum IPv4 {
+  SiteProfile
+  GuestManaged
+}

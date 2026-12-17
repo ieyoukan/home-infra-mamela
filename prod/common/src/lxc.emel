@@ -1,22 +1,20 @@
-import Proxmox
+import Compute
 import Network.{BRIDGE, profile}
+import Proxmox
 
-## All appliances run continuously and start on host boot.
-pub fn running(
-  name: String,
-  vmid: Int,
-  cores: Int,
-  memory_mib: Int,
-  swap_mib: Int,
-  rootfs_gib: Int,
-) -> Proxmox.Lxc {
+## Existing containers have a site-managed IPv4 profile. Zero swap is valid.
+pub fn running(name: String, vmid: Int, size: Compute.Shape, swap_mib: Int) -> Proxmox.Lxc {
+  Compute.validate(size)
+  if swap_mib < 0 {
+    panic("An LXC needs a non-negative swap_mib.")
+  }
   ct = Proxmox.managed_lxc(
     name,
     vmid,
-    cores,
-    memory_mib,
+    size.cpu,
+    size.memory_mib,
     swap_mib,
-    rootfs_gib,
+    size.root_gib,
     True,
     Proxmox.Running,
   )

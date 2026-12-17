@@ -6,3 +6,6 @@
 *token*
 .DS_Store
 __pycache__/
+
+# Emela build and test output
+/prod/*/target/

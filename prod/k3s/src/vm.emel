@@ -1,4 +1,6 @@
 ## Manage scsi0 only. Kubernetes owns the volumes attached by CSI.
+import Home.Compute.{Shape}
+import Home.Network
 import Home.Vm.{member}
 import Mamela
 import Proxmox
@@ -7,12 +9,10 @@ fn server(name: String, vmid: Int) -> Proxmox.ExistingVm {
   member(
     name,
     vmid,
-    cores: 2,
-    memory_mib: 8192,
-    disk_gib: 32,
+    size: Shape(cpu: 2, memory_mib: 8192, root_gib: 32),
     onboot: True,
     power: Proxmox.Running,
-    cloud_init: True,
+    ipv4: Network.SiteProfile,
   )
 }
 
@@ -32,12 +32,10 @@ pub fn agents(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
       member(
         "k3s-worker-1",
         211,
-        cores: 5,
-        memory_mib: 16384,
-        disk_gib: 128,
+        size: Shape(cpu: 5, memory_mib: 16384, root_gib: 128),
         onboot: True,
         power: Proxmox.Running,
-        cloud_init: True,
+        ipv4: Network.SiteProfile,
       ),
     ),
   ]

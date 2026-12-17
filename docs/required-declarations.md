@@ -1,18 +1,22 @@
 # 既存ゲストの設定を宣言で維持する
 
+<a id="review-tools"></a>
+## 検査ツールの準備
+
+宣言と必要なフィールドはこのリポジトリで管理する。操作・権限の表示と Graph の比較には [Mamela #84](https://github.com/ieyoukan/mamela/pull/84) の機能を使う。既存の VM と LXC の照合には [mamela-proxmox #15](https://github.com/ieyoukan/mamela-proxmox/pull/15) の `mamela-proxmox-review` を使う。
+
+それぞれレビュー済みのバイナリを PATH に置く。検査はリポジトリ直下で実行する。Pome は事前にキャッシュしておく。mamelacd の同期に検査ツールは不要。
+
 ## 変更前の確認
 
 共通の site とネットワーク、k3s の VM、nginx の LXC とサービスはファイルを分けている。実行単位は `prod/k3s`、`prod/nginx`、`prod/guests`。全スタックで Proxmox Pome 0.4.1 の公開版を使う。ローカル参照の解決には `prod/common` を含む checkout が必要。
 
-1. Mamela のホスト値参照対応版（[変更履歴](https://github.com/ieyoukan/mamela/pull/78)）と、その `toolchain.lock` に一致する Emela と Wasmtime を用意する。本番の Emela は 0.29.1、Wasmtime は 50.0.1。
-2. `scripts/check.sh` で全スタックの pin と capability を照合する。必須宣言を無視する旧バイナリも検出する。検証はオフラインで実行する。
-3. 初めて管理する項目は、Control Plane 上でレビュー済みのグラフと保存済み観測値を突き合わせる。旧 provider の観測にネットワーク情報がない場合は、新版で DB のコピーに対して plan を作ってから比較する。Python 3.11 以降が必要。DB は読み取り専用で開く。DB やホストの設定、グラフの出力は Git に置かない。
+1. 上記の機能に対応する Mamela と、その `toolchain.lock` に一致する Emela と Wasmtime を用意する。本番の Emela は 0.29.1、Wasmtime は 50.0.1。
+2. `mamela-proxmox-review prod/nginx prod/k3s prod/guests` で全スタックの pin と capability を照合する。各スタックで `mamela.require.toml` が必要。検証はオフラインで実行する。
+3. 初めて管理する項目は、Control Plane 上でレビュー済みの宣言と保存済み観測値を突き合わせる。`mamela-proxmox-review` が `mamela eval --json` を呼び、Pome 名に対応する最新の観測を SQLite から読み取り専用で取得する。旧 provider の観測にネットワーク情報がない場合は、新版で DB のコピーに対して plan を作ってから比較する。DB やホストの設定、グラフの出力は Git に置かない。
 
 ```sh
-set -eo pipefail
-for stack in k3s nginx guests; do
-  mamela eval --json "prod/$stack" | python3 scripts/verify_baseline.py "$MAMELA_DB" "$stack" --site "$MAMELA_SITE"
-done
+mamela-proxmox-review --db "$MAMELA_DB" --site "$MAMELA_SITE" prod/nginx prod/k3s prod/guests
 ```
 
 4. 観測日時、所有記録、VMID と配置を確認する。観測が古い場合や意図しない変更がある場合は止める。比較対象はコア数、メモリ、起動ディスク、自動起動、稼働状態、LXC の swap、主 NIC の bridge と宣言した IPv4。最初の移行では保存時点の設定に合わせてから、最新の plan でも変更がないことを確認する。
@@ -45,6 +49,42 @@ VM の kind は `ProxmoxExistingVM`。同じスタックの `[[declaration.requi
 
 ## 継続運用
 
-通常の変更では `vm.emel` または `lxc.emel` の値を編集して `scripts/check.sh` を実行する。既存 VM は再作成しない。起動ディスクは拡張だけで、ゲスト内のパーティションやファイルシステムは別途確認する。CPU、メモリの変更に再起動が必要な場合は別の明示操作として扱う。CSI のボリュームは管理しない。
+通常の変更では `vm.emel` または `lxc.emel` の値を編集して `mamela-proxmox-review prod/nginx prod/k3s prod/guests` を実行する。既存 VM は再作成しない。起動ディスクは拡張だけで、ゲスト内のパーティションやファイルシステムは別途確認する。CPU、メモリの変更に再起動が必要な場合は別の明示操作として扱う。CSI のボリュームは管理しない。
 
 k3s のバージョンを変えるときは `mamela pin prod/k3s` で sha256 を更新する。既存クラスタの参加トークン、config.yaml、unit、ノードの追加・離脱はこの宣言の管理範囲外。クラスタ内のアプリは引き続き Argo CD が管理する。
+
+<a id="review"></a>
+## 既存ゲストの Compute と権限レビュー
+
+同じ容量指定を VM と LXC に渡せる。`Home.Compute.Shape(cpu: 2, memory_mib: 1024, root_gib: 12)` の `root_gib` は VM の起動ディスク、LXC の rootfs を指す。Kubernetes が接続した追加ボリュームは含まない。swap は LXC 固有でゼロも許す。VM の `Network.SiteProfile` はホスト側の IPv4 参照を指定し、`Network.GuestManaged` は IPv4 フィールド自体を省く。どちらも主 NIC の bridge を維持する。
+
+これはこのリポジトリの既存ゲストに限定した型である。VMID、配置、起動条件を保ち、権限を持たない `prod/common` から値を返す。実際の宣言は従来の `Proxmox.NamedVms`、`Proxmox.NamedLxcs` に限定する。新規 VM 作成用のイメージ指定、置き換え、OS の再構築権限は加えない。将来共通 Pome を採用するときも、既存の ID、OS の管理範囲、ネットワーク、起動ディスクと追加ディスクを区別できる版を選ぶ。
+
+### どの差分を見るか
+
+`mamela-proxmox-review prod/nginx prod/k3s prod/guests` はクラスタ全体で VMID とノード名がそれぞれ重複していないこと、HAOS には IPv4 を書かず、ほかの既存ゲストは自身の site 参照を使うことを検査する。ノードの登録と revision は名前を使うため、VMID が異なっても同じ名前を共有できない。IPv4 の管理範囲は `mamela.require.toml` の `fields` にある `ipv4` の有無で決める。変更時は宣言と管理範囲の両方をレビューする。
+
+`--same-as` はローカルにある比較元のコミットを一時ディレクトリに展開し、同じ評価器で旧宣言と作業ツリーを比較する。Graph のリソース・値・依存関係に加え、スタック名と capability も `mamela check --same-as` で確認する。実際に設定を変える PR では通常の `mamela-proxmox-review prod/nginx prod/k3s prod/guests` と個別の差分確認を使う。
+
+| 一時コピーに加えた変更 | オフラインで確認した結果 |
+|---|---|
+| LXC の CPU を 1 から 2 にする | Graph が変わる。権限差分は空 |
+| 既存 VM の起動ディスクを 32 GiB から 16 GiB にする | Graph が変わる。権限差分は空。縮小は provider の未対応操作であり、適用可能とは判断できない |
+| HAOS の IPv4 をサイト管理にする | configure-vm に VM.Config.Cloudinit が増える。従来の lock とゲスト検査で検出する |
+| k3s の VM で IPv4 を管理対象から外す | 必須フィールドが欠け、評価時に MAM-EVAL-0702 となる |
+| root_gib を 0 にする | 共通型の検査で評価が停止する |
+| 他スタックと同じ VMID を宣言する | 各スタックの評価だけでは衝突を判定できない。全体検査で拒否する |
+
+### どの権限が関係するか
+
+`mamela check --review prod/guests` は宣言の capability を、観測、リソースごとの操作と要求、順序にまとめる。`--resource 'NodeService nginx/nginx'` のように `mamela caps` の完全なリソース ID で絞れる。lock が一致しないときは要約を止める。
+
+- `Observation` はスタックの観測時に必要な権限。波括弧の残る対象は実環境で確認する。
+- `only mamela act --confirm` の操作には別途明示的な実行が必要。権限名だけを見ると、通常の起動と明示操作の停止の両方で同じ `VM.PowerMgmt` が現れる。
+- `Unsupported by the provider` はプロバイダーが扱えない操作と理由を示す。ACL を増やしても有効にならない。
+- ノード操作は承認された試行の条件や常時修復を許す条件も読む。今回の操作は plan、実際の権限はホスト側の ACL で確認する。表示だけで権限を付与したり lock を更新したりしない。
+
+```sh
+mamela-proxmox-review --same-as origin/main prod/nginx prod/k3s prod/guests
+(cd prod/common && emela pome verify && emela test && emela test --target wasm)
+```
