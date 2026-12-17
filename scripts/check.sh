@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 export EMELA_POMEPROXY=off
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-stacks=(nginx k3s guests)
 if [[ $# == 2 && $1 == --same-as ]]; then
   base=$(git rev-parse --verify --end-of-options "$2^{commit}")
   mkdir "$tmp/base"
@@ -14,6 +13,9 @@ elif [[ $# != 0 ]]; then
   echo "Usage: scripts/check.sh [--same-as <base-commit>]" >&2
   exit 2
 fi
+# Use the same stack list for evaluation and cluster-wide validation.
+names=$(scripts/review.sh stacks)
+read -r -a stacks <<< "$names"
 for stack in "${stacks[@]}"; do
   dir="prod/$stack"
   test -s "$dir/mamela.require.toml" || { echo "Missing $dir/mamela.require.toml" >&2; exit 1; }
@@ -25,7 +27,7 @@ for stack in "${stacks[@]}"; do
     mamela check --diff "$tmp/base/$dir" "$dir"
   fi
 done
-python3 scripts/check_guests.py "$tmp" "${stacks[@]}"
+scripts/review.sh graphs "$tmp"
 # An older evaluator might silently ignore the file. Exercise the actual gate.
 cp -R prod/common "$tmp/common"
 cp -R prod/k3s "$tmp/negative"

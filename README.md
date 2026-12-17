@@ -38,10 +38,12 @@
 
 ## 変更と権限をレビューする
 
+リポジトリ直下で実行する。初回は [検査ツールの準備](docs/required-declarations.md#home-review) を参照。Go を入れていないホストでは、事前にビルドした `home-review` を指定できる。
+
 ```sh
 scripts/check.sh
-python3 scripts/permissions.py k3s
-python3 scripts/permissions.py nginx --resource 'NodeService nginx/nginx'
+scripts/review.sh permissions k3s
+scripts/review.sh permissions nginx --resource 'NodeService nginx/nginx'
 ```
 
 設定を変えないリファクタリングでは `scripts/check.sh --same-as origin/main` を使う。3 スタックの名前、Graph 全体と capability を変更前と照合する。CPU の変更や起動ディスクの縮小指定では必要権限が同じ場合があるため、権限だけで同等性を判断できない。[実験結果と読み方](docs/required-declarations.md#review)を参照。
