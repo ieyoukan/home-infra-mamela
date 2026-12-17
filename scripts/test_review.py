@@ -16,6 +16,12 @@ class GuestTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "share a VMID"):
             validate({"nginx": {"resources": [a]}, "k3s": {"resources": [b]}})
 
+    def test_same_node_name_is_not_safe_with_distinct_vmids(self):
+        a = guest("shared", 9001)
+        b = guest("shared", 9002, "ProxmoxExistingVM")
+        with self.assertRaisesRegex(ValueError, "share a node name"):
+            validate({"nginx": {"resources": [a]}, "k3s": {"resources": [b]}})
+
     def test_guest_managed_means_no_ipv4(self):
         vm = guest("haos", 9001, "ProxmoxExistingVM")
         stacks = {"guests": {"resources": [vm]}}
@@ -36,6 +42,10 @@ class PermissionTest(unittest.TestCase):
         self.data = {
             "schema": "mamela-check/v1", "pome": "sample", "graph": "digest",
             "lock": {"state": "exact"},
+            "requirements": [
+                {"support": "unsupported", "provider": "api", "resource": "Guest two",
+                 "op": "shrink", "why": "disk shrink can destroy data"},
+            ],
             "capabilities": [
                 {"section": "permission", "line": "permission observing: api Audit on /pool/{pool}"},
                 {"section": "order", "line": "order example: wait for health"},
@@ -55,6 +65,8 @@ class PermissionTest(unittest.TestCase):
         self.assertIn("wait for health", text)
         self.assertIn("Power on /two", text)
         self.assertNotIn("Power on /one", text)
+        self.assertIn("disk shrink can destroy data", text)
+        self.assertNotIn("shrink", report(self.data, "Guest one"))
         with self.assertRaisesRegex(ValueError, "No operations"):
             report(self.data, "Guest unknown")
 

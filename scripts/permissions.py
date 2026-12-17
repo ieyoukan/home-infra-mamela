@@ -55,6 +55,17 @@ def report(data, resource=None):
             previous = (provider, name)
         rows.append(f"  {title}")
         rows.extend(f"    {need}" for need in needs[key])
+    # Some rejected changes (such as shrinking a disk) need no grant.
+    # Keep them separate from the authority listed in the capability lock.
+    unsupported = defaultdict(list)
+    for req in data["requirements"]:
+        if req["support"] == "unsupported" and (not resource or req["resource"] == resource):
+            unsupported[(req["provider"], req["op"], req["why"])].append(req["resource"])
+    if unsupported:
+        rows.append("\nUnsupported by the provider")
+        for (provider, op, why), subjects in sorted(unsupported.items()):
+            rows.append(f"  {provider} {op} ({', '.join(sorted(subjects))})")
+            rows.append(f"    {why}")
     if order:
         rows.append("\nExecution order")
         rows.extend(f"  {line}" for line in order)

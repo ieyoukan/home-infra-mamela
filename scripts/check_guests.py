@@ -8,6 +8,7 @@ import tomllib
 
 def validate(stacks):
     owners = {}
+    nodes = {}
     for stack, graph in stacks.items():
         for resource in graph["resources"]:
             kind = resource["kind"]
@@ -22,6 +23,14 @@ def validate(stacks):
                 raise ValueError(
                     f"{label} and {owners[vmid]} share a VMID. Check ownership across all stacks"
                 )
+            # Node revisions and agent registrations also use the machine
+            # name. Different VMIDs cannot safely share that identity.
+            name = resource["name"]
+            if name in nodes:
+                raise ValueError(
+                    f"{label} and {nodes[name]} share a node name. Check agent identity across stacks"
+                )
+            nodes[name] = label
             owners[vmid] = label
             # HAOS owns its IPv4 even if someone also refreshes the capability lock.
             if (stack, kind, resource["name"]) == ("guests", "ProxmoxExistingVM", "haos"):
@@ -48,7 +57,7 @@ def main():
     work = Path(sys.argv[1])
     graphs = {name: json.loads((work / f"{name}.json").read_text()) for name in sys.argv[2:]}
     count = validate(graphs)
-    print(f"{count} existing guests with distinct VMIDs and expected IPv4 ownership.")
+    print(f"{count} existing guests with distinct VMIDs, node names and expected IPv4 ownership.")
     if (work / "base").is_dir():
         for stack, current in graphs.items():
             old = json.loads((work / f"{stack}.base.json").read_text())
