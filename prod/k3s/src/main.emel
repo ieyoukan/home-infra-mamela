@@ -17,7 +17,7 @@ fn main() {
       )
       members = List.append(cluster.servers, cluster.agents)
       with k3s = nodes.Nodes(members, ["NodeK3sExisting", "NodeK3sExistingLinks"]) {
-        K3s.existing(k3s, cluster, K3s.release_pinned("v1.37.3+k3s1"))
+        K3s.existing(k3s, cluster, K3s.release_pinned("v1.37.4+k3s1"))
         K3s.existing_links(k3s, cluster, K3s.cli_links())
       }
     })

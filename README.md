@@ -28,7 +28,7 @@
 | 102 の nginx のサイトの設定 | `prod/nginx/files/default`（書いたあと `nginx -t` で確かめ、通れば reload、通らなければ元に戻る） |
 | k3s の VM | `prod/k3s/src/vm.emel` の `server` と `agents` でコア数、メモリ、起動ディスク、自動起動、電源を指定。ディスクは拡張のみ。CPU・メモリの変更は次回起動まで保留される場合がある |
 | 宣言を必須にする範囲 | 各スタックの `mamela.require.toml`。本番の Control Plane でも `[[declaration]]` を強制する。編集後は `mamela-proxmox-review prod/nginx prod/k3s prod/guests` |
-| k3s の版 | `prod/k3s/src/main.emel` の `K3s.release_pinned("…")` を変え、`mamela pin prod/k3s` で `mamela.sum` を更新して両方を push。server を 1 台ずつ（etcd の全員が健全で、直前に etcd のスナップショットを取ってから）、次に agent を上げる。minor は 1 つずつ |
+| k3s の版 | `prod/k3s/src/main.emel` の `K3s.release_pinned("…")` を変え、`mamela pin prod/k3s`（`mamela.sum`）と `mamela caps --write prod/k3s`（`mamela.caps`）を実行し、`git diff prod/k3s/mamela.caps` で版と sha256 だけが変わったことを確かめて、3 つを一緒に push。上げる順番（server を 1 台ずつ、etcd の全員が健全で直前に etcd のスナップショットを取ってから、次に agent）は K3s Pome が守る。minor は 1 つずつ上げる |
 | k3s のノードの kubectl・crictl・ctr | `prod/k3s/src/main.emel` の `K3s.existing_links(...)`（k3s を指すリンク。何も再起動しない） |
 | 102 の更新（セキュリティ更新と point release） | 宣言の変更は要らない。新しい更新が出ると plan が版の一覧を示し、承認を待つ（Control Plane のホストで `mamela approve`、または次の push） |
 
@@ -50,7 +50,7 @@ mamela check --review --resource 'NodeService nginx/nginx' prod/nginx
 
 ## バージョンを更新するとき
 
-ダウンロードするもの（k3s、node_exporter など）を宣言するときは、版を変えたあと `mamela pin <dir>` で sha256 を `mamela.sum` に書き、両方をコミットする（`mamela pin --check <dir>` はネットワークを使わずに確かめる）。
+ダウンロードするもの（k3s、node_exporter など）を宣言するときは、版を変えたあと `mamela pin <dir>` で sha256 を `mamela.sum` に書き、`mamela caps --write <dir>` で `mamela.caps` を更新して、まとめてコミットする（`mamela pin --check <dir>` はネットワークを使わずに確かめる）。GitHub のリリースは、GitHub の digest とリリースのチェックサムファイルが一致すれば本体をダウンロードしない（Mamela 61b1776 以降）。
 
 mamelet は Control Plane が配る自前のバイナリで、公開の URL がないので、版と sha256 を宣言に直接書く（マシンの `m.mamelet(version, sha256)`）。配るファイルと宣言の sha256 をそろえる。
 
