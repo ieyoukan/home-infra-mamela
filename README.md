@@ -5,7 +5,7 @@
 - main にある宣言が、家の Control Plane で実際に apply されている（nginx、k3s、HAOS と他の LXC を含む）。どのゲストを Mamela で管理しているかは、このリポジトリで分かる。
 - 以前の Terraform と Ansible（[home-infra-public](https://github.com/ieyoukan/home-infra-public)）は、もう使っていない（2026-12 にここへ移行した）。k3s のクラスタの中のアプリは、これまでどおり [home-manifests](https://github.com/ieyoukan/home-manifests)（Argo CD）で管理している。
 - Token、鍵、Proxmox の接続先は、ここにはない。どれも Control Plane のホストの設定（`providers.toml`、`site.toml`）にある。
-- mamelacd は 1 分ごとに main を確認し、許可した作者の push を同期する。Actions は無効にしている。結果は commit status（`mamela/<dir>`）に出る。必要な権限が増えた変更や削除はホスト承認が必要。
+- mamelacd は 1 分ごとに main を確認し、許可した作者の push を同期する。Actions は無効にしている。結果は commit status（`mamela/<dir>`）に出る。main に入ったこと（マージか push）が承認で、宣言にできることが増える変更もそのまま apply される（増えたことは `mamela/capabilities: <dir>` の status と webhook で知らせる）。ホストでの承認が要るのは、削除と、ずれを戻す plan だけ。
 - 管理するのは pool `mamela-lab` の中（今は Control Plane だけ）と、guard の設定で名指しした既存のゲスト（今は aduki の LXC 102 の nginx 、k3s の VM 201〜203・211、HAOS と稼働中の他の LXC）だけ。ほかのゲストは Foreign で、読むだけ。名指しの手順と記録は [docs/migration.md](docs/migration.md)。
 - 同期対象の Pome は `prod/nginx`（本番の 102。引き継いだもので、作り直さない）と `prod/k3s`（本番の k3s。既存のクラスタを引き継いだもので、クラスタ内では Mamela が k3s の版と kubectl などのリンクを管理し、token・`config.yaml`・unit は書かない。Mamela の ADR 0019）、`prod/guests`（HAOS と他の稼働中の LXC）。検証用の `lab/k3s`、`lab/web` は、mochi を片付けたとき（2026-11-23）に VM を Mamela で削除して外した（git の履歴にある）。Pome の名前が stack になる。
 - 宣言から消した物の削除は、push では承認されない。status に出る `mamela approve <digest>` を、Control Plane のホストで実行すると削除される（ADR 0013）。

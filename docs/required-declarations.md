@@ -20,7 +20,7 @@ mamela-proxmox-review --db "$MAMELA_DB" --site "$MAMELA_SITE" prod/nginx prod/k3
 ```
 
 4. 観測日時、所有記録、VMID と配置を確認する。観測が古い場合や意図しない変更がある場合は止める。比較対象はコア数、メモリ、起動ディスク、自動起動、稼働状態、LXC の swap、主 NIC の bridge と宣言した IPv4。最初の移行では保存時点の設定に合わせてから、最新の plan でも変更がないことを確認する。
-5. 必要な権限が変わるときは `mamela caps --write` の差分を確認する。lock を更新しても Token の ACL や site の予算上限は変わらない。mamelacd の `capability_expansion = "host"` では、権限が増えた plan の変更にはホストでの承認が要る。
+5. 必要な権限が変わるときは `mamela caps --write` の差分を確認する。lock を更新しても Token の ACL や site の予算上限は変わらない。mamelacd は `capability_expansion` を書いていない（既定の `"push"`）ので、権限が増える変更も main に入れば承認になる。`git diff mamela.caps` はマージの前に読む。
 
 ## Control Plane にも条件を置く
 
