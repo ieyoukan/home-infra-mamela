@@ -11,6 +11,7 @@ target = "wasm"
 "github.com/ieyoukan/mamela-proxmox/pome" = "v0.4.1"
 "github.com/ieyoukan/mamela/pome/k3s" = "v0.3.0"
 "github.com/ieyoukan/home-infra-mamela/prod/common" = "v0.1.0"
+"github.com/emela-lang/x/yaml" = "v0.2.1"
 
 [replace]
 "github.com/ieyoukan/home-infra-mamela/prod/common" = { path = "../common" }
