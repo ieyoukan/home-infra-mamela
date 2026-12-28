@@ -50,10 +50,13 @@ def show(lines):
 def report(base, changed, before, after):
     old, new = stacks(before), stacks(after)
     affected = old | new if Path('prod/common') in changed else (old | new) & changed
-    print('## Mamela PR review: declaration diff only\n')
-    print(f'Base: `{base}`. No live plan, site bindings, credentials, observation, apply or approval. '
-          'Check live results in mamelacd commit statuses and review the actual plan on the '
-          'Control Plane before any required approval.\n')
+    print('## Mamela PR review: 宣言の差分と最小権限\n')
+    print(f'比較元: `{base}`。実サーバーに通信せず、宣言から決まる Graph の差分と、'
+          '宣言が必要とする最小権限（`mamela.caps`）の増減をレビューします。'
+          'ネットワークはコード・ツール・依存の取得に使い、実環境の観測や資格情報は不要です。\n')
+    print('これは実状態との差分ではありません。mamelacd の commit status で同期結果を確認し、'
+          '実状態との差分は Control Plane の plan を読んで、承認が必要ならそこで判断します。'
+          'CI は実 plan・適用・承認を実行しません。\n')
     if not affected:
         print('No changed production stacks.')
     valid = True

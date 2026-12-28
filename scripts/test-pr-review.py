@@ -36,5 +36,7 @@ with TemporaryDirectory() as directory:
     git('add', '.')
     git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qam', 'update caps')
     sp.run([sys.executable, review, 'HEAD~2'], cwd=directory, check=True, stdout=sp.DEVNULL)
-    assert 'No changed production stacks' in sp.check_output([sys.executable, review, 'HEAD'], cwd=directory, text=True)
+    summary = sp.check_output([sys.executable, review, 'HEAD'], cwd=directory, text=True)
+    assert 'No changed production stacks' in summary
+    assert '実サーバーに通信せず' in summary and '最小権限' in summary and 'Control Plane の plan' in summary
 print('PR review smoke test passed')
