@@ -5,11 +5,19 @@
 - main にある宣言が、家の Control Plane で実際に apply されている（nginx、k3s、HAOS と他の LXC を含む）。どのゲストを Mamela で管理しているかは、このリポジトリで分かる。
 - 以前の Terraform と Ansible（[home-infra-public](https://github.com/ieyoukan/home-infra-public)）は、もう使っていない（2026-12 にここへ移行した）。k3s のクラスタの中のアプリは、これまでどおり [home-manifests](https://github.com/ieyoukan/home-manifests)（Argo CD）で管理している。
 - Token、鍵、Proxmox の接続先は、ここにはない。どれも Control Plane のホストの設定（`providers.toml`、`site.toml`）にある。
-- mamelacd は 1 分ごとに main を確認し、許可した作者の push を同期する。Actions は無効にしている。結果は commit status（`mamela/<dir>`）に出る。main に入ったこと（マージか push）が承認で、宣言にできることが増える変更もそのまま apply される（増えたことは `mamela/capabilities: <dir>` の status と webhook で知らせる）。ホストでの承認が要るのは、削除と、ずれを戻す plan だけ。
+- mamelacd は 1 分ごとに main を確認し、許可した作者の push を同期する。結果は commit status（`mamela/<dir>`）に出る。main に入ったこと（マージか push）が承認で、宣言にできることが増える変更もそのまま apply される（増えたことは `mamela/capabilities: <dir>` の status と webhook で知らせる）。ホストでの承認が要るのは、削除と、ずれを戻す plan だけ。
 - 管理するのは pool `mamela-lab` の中（今は Control Plane だけ）と、guard の設定で名指しした既存のゲスト（今は aduki の LXC 102 の nginx 、k3s の VM 201〜203・211、HAOS と稼働中の他の LXC）だけ。ほかのゲストは Foreign で、読むだけ。名指しの手順と記録は [docs/migration.md](docs/migration.md)。
 - 同期対象の Pome は `prod/nginx`（本番の 102。引き継いだもので、作り直さない）と `prod/k3s`（本番の k3s。既存のクラスタを引き継いだもので、クラスタ内では Mamela が k3s の版と kubectl などのリンクを管理し、token・`config.yaml`・unit は書かない。Mamela の ADR 0019）、`prod/guests`（HAOS と他の稼働中の LXC）。検証用の `lab/k3s`、`lab/web` は、mochi を片付けたとき（2026-11-23）に VM を Mamela で削除して外した（git の履歴にある）。Pome の名前が stack になる。
 - 宣言から消した物の削除は、push では承認されない。status に出る `mamela approve <digest>` を、Control Plane のホストで実行すると削除される（ADR 0013）。
 - Terraform と Ansible は使わない。それらで `terraform apply` やプレイブックを今のノードに流すと、Mamela が上げた k3s の版やリンクが古い状態に戻る。
+
+### PR の宣言レビュー
+
+Actions をリポジトリ設定で有効にすると、`Mamela PR review` の job summary に、PR の分岐点からの `mamela.caps`（resource / operation / permission などの増減）と `mamela eval --json`（望ましい Graph）の差分が出る。変更した `prod/*` のスタックが対象で、共有の `prod/common` を変えたら全スタックを見る。生成した caps とコミットした lock が一致しなければ失敗する。
+
+Mamela はコミット SHA で、Emela と Wasmtime は Mamela の `toolchain.lock` で固定する。ツールと `Pome.lock` の依存の取得にはネットワークが要る。取得・検証後の `eval` / `caps` は、依存を取得せず、サイト設定・資格情報・実状態の観測なしで動く（[開発手順](https://github.com/ieyoukan/mamela/blob/ae4f3815da85110688b9b3ed65b42a9b90ee251c/docs/development.md)、[ADR 0021](https://github.com/ieyoukan/mamela/blob/ae4f3815da85110688b9b3ed65b42a9b90ee251c/docs/adr/0021-capabilities-readable-from-code.md)）。
+
+Graph の差分は実 plan ではない。実 plan はサイトの値、provider の観測、ノードの報告、policy に依存する。`plan --snapshot` も外部 provider の観測を置き換えない。同期・健康・最後に反映した版からの capability の短い要約は、追跡ブランチ先頭の `mamela/<dir>`、`mamela/health: <dir>`、`mamela/capabilities: <dir>` で確認する（PR の plan ではない）。実際の操作・削除・drift は Control Plane の plan を読み、承認が必要ならそこで判断する。CI にはインフラの資格情報を置かず、plan・適用・承認は実行しない。
 
 
 ## 編集する場所
