@@ -12,6 +12,7 @@ resource NodeK3sExistingLinks k3s-server-1/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-server-2/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-server-3/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-worker-1/k3s-links (mamelet)
+resource NodeK3sManifest k3s-server-1/manifest/argocd (mamelet)
 resource ProxmoxExistingVM k3s-server-1 (proxmox)
 resource ProxmoxExistingVM k3s-server-2 (proxmox)
 resource ProxmoxExistingVM k3s-server-3 (proxmox)
@@ -25,6 +26,7 @@ operation NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing
+operation NodeK3sManifest k3s-server-1/manifest/argocd: write-k3s-manifest
 operation ProxmoxExistingVM k3s-server-1: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-1: configure-vm
 operation ProxmoxExistingVM k3s-server-1: grow-vm-disk
@@ -110,6 +112,7 @@ action NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing: k3s.link
 action NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-2
 action NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-3
 action NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-worker-1
+action NodeK3sManifest k3s-server-1/manifest/argocd: write-k3s-manifest: k3s.manifest argocd on node k3s-server-1
 
 order k3s.links-existing (cluster home): on a member only once it runs its declared release: never in the plan of its upgrade
 order k3s.upgrade-existing (cluster home): one member at a time: the servers k3s-server-1, k3s-server-2, k3s-server-3, then the agent k3s-worker-1, in the declared order; each after the one before runs the declared release, with every member Ready and, for a server, etcd healthy with exactly k3s-server-1, k3s-server-2, k3s-server-3 as members; never in a plan that restarts a member's machine

@@ -20,6 +20,15 @@ fn main() {
         K3s.existing(k3s, cluster, K3s.release_pinned("v1.37.4+k3s1"))
         K3s.existing_links(k3s, cluster, K3s.cli_links())
       }
+      # K3s does not synchronize AddOn files between servers; use just one writer.
+      cluster.servers match {
+        [server, ..] -> {
+          with k3s = nodes.Nodes([server], ["NodeK3sManifest"]) {
+            K3s.machine(k3s, server, |r| r.manifest_from("argocd", "manifests/argocd.yaml"))
+          }
+        }
+        [] -> panic("Argo CD requires a k3s server")
+      }
     })
   })
 }
