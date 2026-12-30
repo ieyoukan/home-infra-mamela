@@ -1,0 +1,35 @@
+name: Mamela PR review
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  declaration-diff:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Install pinned Mamela and toolchain
+        run: |
+          export GOBIN="$RUNNER_TEMP/mamela-bin"
+          toolchain="$RUNNER_TEMP/mamela-toolchain"
+          go install github.com/ieyoukan/mamela/cmd/mamela@ae4f3815da85110688b9b3ed65b42a9b90ee251c
+          "$GOBIN/mamela" toolchain install --dir "$toolchain"
+          printf '%s\n' "$GOBIN" >> "$GITHUB_PATH"
+          printf 'MAMELA_TOOLCHAIN_DIR=%s\nEMELA_POME_CACHE=%s\n' "$toolchain" "$RUNNER_TEMP/pomes" >> "$GITHUB_ENV"
+      - name: Compare declarations with the PR merge base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: scripts/pr-review.sh "$BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
