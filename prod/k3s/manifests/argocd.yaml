@@ -1,0 +1,42 @@
+# Takes over the Helm release "argocd" in the namespace argocd, at the chart version that runs now.
+# Upgrade the version in a change of its own.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: argocd # the release's name: another name would install a second Argo CD
+  namespace: kube-system
+spec:
+  repo: https://argoproj.github.io/argo-helm
+  chart: argo-cd
+  version: 9.1.3
+  targetNamespace: argocd
+  failurePolicy: abort # the default uninstalls and installs again
+  valuesContent: |
+    global:
+      domain: argocd.youkan.uk
+      networkPolicy:
+        create: false
+    configs:
+      cm:
+        kustomize.buildOptions: --enable-helm
+        dex.config: |
+          connectors:
+            - type: github
+              id: github
+              name: GitHub
+              config:
+                clientID: Ov23liJLe5hT0onKBxLQ
+                clientSecret: $dex.github.clientSecret
+                redirectURL: https://argocd.youkan.uk/api/dex/callback
+      params:
+        application.instanceLabelKey: argocd.argoproj.io/instance
+      rbac:
+        policy.default: role:admin
+    server:
+      extraArgs: [--insecure]
+      ingress:
+        enabled: true
+        ingressClassName: traefik
+      service:
+        annotations:
+          traefik.ingress.kubernetes.io/service.serversscheme: http

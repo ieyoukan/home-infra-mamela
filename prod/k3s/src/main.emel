@@ -5,7 +5,6 @@ import Mamela
 import Proxmox
 import K3s
 import Vm
-import Argocd
 
 fn main() {
   Mamela.run(|nodes, providers| {
@@ -25,7 +24,7 @@ fn main() {
       cluster.servers match {
         [server, ..] -> {
           with k3s = nodes.Nodes([server], ["NodeK3sManifest"]) {
-            K3s.machine(k3s, server, |r| r.manifest("argocd", Argocd.manifest()))
+            K3s.machine(k3s, server, |r| r.manifest_from("argocd", "manifests/argocd.yaml"))
           }
         }
         [] -> panic("Argo CD requires a k3s server")
