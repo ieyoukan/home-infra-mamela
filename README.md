@@ -13,12 +13,7 @@
 
 ### PR の宣言レビュー
 
-Actions をリポジトリ設定で有効にすると、`Mamela PR review` の job summary に、PR の分岐点からの `mamela.caps`（resource / operation / permission などの増減）と `mamela eval --json`（望ましい Graph）の差分が出る。変更した `prod/*` のスタックが対象で、共有の `prod/common` を変えたら全スタックを見る。生成した caps とコミットした lock が一致しなければ失敗する。
-
-Mamela はコミット SHA で、Emela と Wasmtime は Mamela の `toolchain.lock` で固定する。ツールと `Pome.lock` の依存の取得にはネットワークが要る。取得・検証後の `eval` / `caps` は、依存を取得せず、サイト設定・資格情報・実状態の観測なしで動く（[開発手順](https://github.com/ieyoukan/mamela/blob/ae4f3815da85110688b9b3ed65b42a9b90ee251c/docs/development.md)、[ADR 0021](https://github.com/ieyoukan/mamela/blob/ae4f3815da85110688b9b3ed65b42a9b90ee251c/docs/adr/0021-capabilities-readable-from-code.md)）。
-
-Graph の差分は実 plan ではない。実 plan はサイトの値、provider の観測、ノードの報告、policy に依存する。`plan --snapshot` も外部 provider の観測を置き換えない。同期・健康・最後に反映した版からの capability の短い要約は、追跡ブランチ先頭の `mamela/<dir>`、`mamela/health: <dir>`、`mamela/capabilities: <dir>` で確認する（PR の plan ではない）。実際の操作・削除・drift は Control Plane の plan を読み、承認が必要ならそこで判断する。CI にはインフラの資格情報を置かず、plan・適用・承認は実行しない。
-
+PR を開くと、`Mamela PR review` の job summary に、分岐点からの `mamela.caps`（できることの増減）と、各スタックの Graph（望ましい状態）の差分が出る。`mamela.caps` が宣言と一致しなければ失敗する。CI は資格情報を持たず、実環境も見ない。実際の操作は Control Plane の plan で確かめる。手元では `scripts/pr-review.sh origin/main`。
 
 ## 編集する場所
 
