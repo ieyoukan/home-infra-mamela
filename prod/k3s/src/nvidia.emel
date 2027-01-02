@@ -2,7 +2,7 @@ import Dynamic.{Items, Text}
 import Mamela
 
 ## Ubuntu prebuilt modules, not DKMS. Update the driver, firmware and kernel ABI together.
-pub fn freeze(gpu: use Mamela.SomeNodes, worker: Mamela.Node) {
+pub fn pin(packages: use Mamela.SomeNodes, worker: Mamela.Node) {
   driver = "580.196.11"
   version = "#{driver}-0ubuntu0.24.04.1"
   abi = "6.8.0-163"
@@ -24,7 +24,17 @@ pub fn freeze(gpu: use Mamela.SomeNodes, worker: Mamela.Node) {
     "linux-objects-nvidia-580-#{abi}-generic=#{modules}",
     "linux-signatures-nvidia-#{abi}-generic=#{modules}",
   ]
-  exclude = [
+  packages.on_node(
+    worker,
+    "NodeAptPin",
+    "#{worker.name}/apt-pin",
+    [("pins", Items(pins.map(Text)))],
+  )
+}
+
+## Also covers the container toolkit and modules for other kernel ABIs.
+pub fn exclude(upgrades: use Mamela.SomeNodes, worker: Mamela.Node) {
+  prefixes = [
     "libnvidia-",
     "nvidia-",
     "xserver-xorg-video-nvidia-",
@@ -32,10 +42,10 @@ pub fn freeze(gpu: use Mamela.SomeNodes, worker: Mamela.Node) {
     "linux-objects-nvidia-",
     "linux-signatures-nvidia-",
   ]
-  gpu.on_node(
+  upgrades.on_node(
     worker,
-    "NodeAptFreeze",
-    "#{worker.name}/apt-freeze",
-    [("pins", Items(pins.map(Text))), ("excludePrefixes", Items(exclude.map(Text)))],
+    "NodeUnattendedUpgradeExclusion",
+    "#{worker.name}/unattended-exclusion",
+    [("prefixes", Items(prefixes.map(Text)))],
   )
 }

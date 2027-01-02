@@ -4,7 +4,7 @@
 # until the node's signed revision expires.
 mamela-caps/v1
 
-resource NodeAptFreeze k3s-worker-1/apt-freeze (mamelet)
+resource NodeAptPin k3s-worker-1/apt-pin (mamelet)
 resource NodeK3sExisting k3s-server-1/k3s (mamelet)
 resource NodeK3sExisting k3s-server-2/k3s (mamelet)
 resource NodeK3sExisting k3s-server-3/k3s (mamelet)
@@ -13,12 +13,13 @@ resource NodeK3sExistingLinks k3s-server-1/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-server-2/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-server-3/k3s-links (mamelet)
 resource NodeK3sExistingLinks k3s-worker-1/k3s-links (mamelet)
+resource NodeUnattendedUpgradeExclusion k3s-worker-1/unattended-exclusion (mamelet)
 resource ProxmoxExistingVM k3s-server-1 (proxmox)
 resource ProxmoxExistingVM k3s-server-2 (proxmox)
 resource ProxmoxExistingVM k3s-server-3 (proxmox)
 resource ProxmoxExistingVM k3s-worker-1 (proxmox)
 
-operation NodeAptFreeze k3s-worker-1/apt-freeze: apt-freeze.configure
+operation NodeAptPin k3s-worker-1/apt-pin: linux.pin-packages
 operation NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing
 operation NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing
 operation NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing
@@ -27,6 +28,7 @@ operation NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing
 operation NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing
+operation NodeUnattendedUpgradeExclusion k3s-worker-1/unattended-exclusion: linux.exclude-automatic-upgrades
 operation ProxmoxExistingVM k3s-server-1: adopt-vm (adopts it: only mamela act --confirm)
 operation ProxmoxExistingVM k3s-server-1: configure-vm
 operation ProxmoxExistingVM k3s-server-1: grow-vm-disk
@@ -104,7 +106,7 @@ permission observing: proxmox Datastore.Audit on /storage/{imageStorage}
 permission observing: proxmox Pool.Audit on /pool/{pool}
 permission observing: proxmox VM.Audit on /pool/{pool}
 
-action NodeAptFreeze k3s-worker-1/apt-freeze: apt-freeze.configure: apt-freeze.configure pins [libnvidia-cfg1-580=580.196.11-0ubuntu0.24.04.1, libnvidia-common-580=580.196.11-0ubuntu0.24.04.1, libnvidia-compute-580=580.196.11-0ubuntu0.24.04.1, libnvidia-gl-580=580.196.11-0ubuntu0.24.04.1, linux-modules-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-modules-nvidia-580-generic=6.8.0-163.163+1, linux-objects-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-signatures-nvidia-6.8.0-163-generic=6.8.0-163.163+1, nvidia-compute-utils-580=580.196.11-0ubuntu0.24.04.1, nvidia-firmware-580-580.196.11=580.196.11-0ubuntu0.24.04.1, nvidia-headless-no-dkms-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-common-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-source-580=580.196.11-0ubuntu0.24.04.1, nvidia-utils-580=580.196.11-0ubuntu0.24.04.1, xserver-xorg-video-nvidia-580=580.196.11-0ubuntu0.24.04.1], unattended exclusions [libnvidia-, linux-modules-nvidia-, linux-objects-nvidia-, linux-signatures-nvidia-, nvidia-, xserver-xorg-video-nvidia-] on node k3s-worker-1
+action NodeAptPin k3s-worker-1/apt-pin: linux.pin-packages: linux.pin-packages [libnvidia-cfg1-580=580.196.11-0ubuntu0.24.04.1, libnvidia-common-580=580.196.11-0ubuntu0.24.04.1, libnvidia-compute-580=580.196.11-0ubuntu0.24.04.1, libnvidia-gl-580=580.196.11-0ubuntu0.24.04.1, linux-modules-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-modules-nvidia-580-generic=6.8.0-163.163+1, linux-objects-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-signatures-nvidia-6.8.0-163-generic=6.8.0-163.163+1, nvidia-compute-utils-580=580.196.11-0ubuntu0.24.04.1, nvidia-firmware-580-580.196.11=580.196.11-0ubuntu0.24.04.1, nvidia-headless-no-dkms-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-common-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-source-580=580.196.11-0ubuntu0.24.04.1, nvidia-utils-580=580.196.11-0ubuntu0.24.04.1, xserver-xorg-video-nvidia-580=580.196.11-0ubuntu0.24.04.1] (release managed entries when withdrawn) on node k3s-worker-1
 action NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-1; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 action NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-2; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 action NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-3; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
@@ -113,6 +115,7 @@ action NodeK3sExistingLinks k3s-server-1/k3s-links: k3s.links-existing: k3s.link
 action NodeK3sExistingLinks k3s-server-2/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-2
 action NodeK3sExistingLinks k3s-server-3/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-server-3
 action NodeK3sExistingLinks k3s-worker-1/k3s-links: k3s.links-existing: k3s.links-existing the CLI links of k3s (crictl, ctr, kubectl) of cluster home on node k3s-worker-1
+action NodeUnattendedUpgradeExclusion k3s-worker-1/unattended-exclusion: linux.exclude-automatic-upgrades: linux.exclude-automatic-upgrades [libnvidia-, linux-modules-nvidia-, linux-objects-nvidia-, linux-signatures-nvidia-, nvidia-, xserver-xorg-video-nvidia-] (release managed entries when withdrawn) on node k3s-worker-1
 
 order k3s.links-existing (cluster home): on a member only once it runs its declared release: never in the plan of its upgrade
 order k3s.upgrade-existing (cluster home): one member at a time: the servers k3s-server-1, k3s-server-2, k3s-server-3, then the agent k3s-worker-1, in the declared order; each after the one before runs the declared release, with every member Ready and, for a server, etcd healthy with exactly k3s-server-1, k3s-server-2, k3s-server-3 as members; never in a plan that restarts a member's machine

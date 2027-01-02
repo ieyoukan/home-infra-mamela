@@ -2,14 +2,23 @@
 
 `prod/k3s/src/nvidia.emel` で、既に導入した Ubuntu のドライバー一式と署名済みモジュールの APT 候補を固定する。稼働中のモジュールはパッケージの更新だけでは入れ替わらない。ライブラリだけが先に切り替わると、既存のコンテナは動いていても次に GPU を使うコンテナが起動できない。
 
-`NodeAptFreeze` は worker だけに渡す。`/etc/apt/preferences.d/00-mamela-freeze.pref` で指定版を優先度 990、他の版を -1 にし、`/etc/apt/apt.conf.d/99mamela-freeze` で NVIDIA 系の接頭辞を `Unattended-Upgrade::Package-Blacklist` に追加する。後者は旧 ABI 向けと Container Toolkit も含む。**セキュリティ更新も止まる**ので、更新情報を確認し保守枠でまとめて上げる。他のパッケージの自動更新は止めない。
+`prod/k3s/src/main.emel` は次の権限を、それぞれ worker にだけ渡す。片方を変更しても、もう片方の対象は変わらない。
+
+- `Nvidia.pin` → `NodeAptPin` / `linux.pin-packages`。`/etc/apt/preferences.d/00-mamela-pin.pref` で指定版を優先度 990、他の版を -1 にする。
+- `Nvidia.exclude` → `NodeUnattendedUpgradeExclusion` / `linux.exclude-automatic-upgrades`。`/etc/apt/apt.conf.d/99mamela-exclusions` で NVIDIA 系の接頭辞を `Unattended-Upgrade::Package-Blacklist` に追加する。旧 ABI 向けと Container Toolkit も含む。**セキュリティ更新も止まる**ので、更新情報を確認し保守枠でまとめて上げる。他のパッケージの自動更新は止めない。
 
 ## 初回の取り込み
 
-1. Control Plane、次に worker の mamelet を `apt-freeze` v1 対応版にする。既存の plan は作り直す。`mamela caps --check prod/k3s` と `mamela pin --check prod/k3s` を確認する。
+1. Control Plane、次に worker の mamelet を `apt-pin` v1 と `unattended-exclusion` v1 の対応版にする。既存の plan は作り直す。`mamela caps --check prod/k3s` と `mamela pin --check prod/k3s` を確認する。
 2. `dpkg-query -W 'nvidia-*' 'libnvidia-*' 'linux-*-nvidia-*' 'xserver-xorg-video-nvidia-*'` の導入済みの版を宣言と照合する。`modinfo -k 6.8.0-163-generic -F version nvidia` は次に起動するカーネルを指定する例。版と initrd の有無を確かめ、ロード済みの版（`cat /sys/module/nvidia/version`）や `nvidia-smi` が合わなければ先に保守枠で復旧する。設定を書くだけでは直らない。
 3. APT 処理の走っていない時間に、Control Plane で `mamela guard prod/k3s` と `mamela plan prod/k3s`。観測待ちなら再 plan。保留中の他の変更や既存ファイルの上書き、VM の変更、再起動、パッケージ操作があれば進めない。**main へのマージが plan 全体の承認になり得る**。初回は上記 2 ファイルの作成だけで、サービス停止・再起動は不要。
-4. 適用後は `apt-cache policy libnvidia-compute-580 nvidia-headless-no-dkms-580 linux-modules-nvidia-580-generic`、`apt-config dump | grep Package-Blacklist`、`sudo unattended-upgrade --dry-run --debug` で競合や除外漏れがないか確認する。既存の別設定は上書きしない。片方だけ書けた場合は再観測して再 plan。宣言を消してもファイルは消えない。解除する場合は同期対象から外したうえで管理者がこの 2 ファイルを確認して取り除く。
+4. 適用後は `apt-cache policy libnvidia-compute-580 nvidia-headless-no-dkms-580 linux-modules-nvidia-580-generic`、`apt-config dump | grep Package-Blacklist`、`sudo unattended-upgrade --dry-run --debug` で競合や除外漏れがないか確認する。既存の別設定は上書きしない。片方だけ書けた場合は再観測して再 plan。
+
+## 固定・除外の解除
+
+`pins` から 1 件外せばその指定だけを解除する。全件解除は `main.emel` の `Nvidia.pin` を呼び出す `with` ブロックを外すか `pins` を空にする。除外は別のため、必要な間は `Nvidia.exclude` を残す。除外の解除も同様。`mamela caps --write prod/k3s` の差分を確認する。
+
+worker が宣言にある間に解除する。最後の 1 件を外すと Mamela が作った対象ファイルだけが削除計画に載る。削除は push 同期だけでは承認されない。Control Plane ホストで plan を確認し、別途承認する。`removal = "retain"` なら保持。手動作成・外部編集されたファイルは自動で引き取ったり消したりしない。APT の候補と除外の両方を再確認する。
 
 ## ドライバーまたはカーネルを上げるとき
 

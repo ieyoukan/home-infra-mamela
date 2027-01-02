@@ -11,8 +11,11 @@ fn main() {
   Mamela.run(|nodes, providers| {
     Proxmox.site(providers, Home.site(), |px| {
       worker = Vm.worker(px)
-      with gpu = nodes.Nodes([worker], ["NodeAptFreeze"]) {
-        Nvidia.freeze(gpu, worker)
+      with packages = nodes.Nodes([worker], ["NodeAptPin"]) {
+        Nvidia.pin(packages, worker)
+      }
+      with upgrades = nodes.Nodes([worker], ["NodeUnattendedUpgradeExclusion"]) {
+        Nvidia.exclude(upgrades, worker)
       }
       cluster = K3s.Existing(
         name: "home",
