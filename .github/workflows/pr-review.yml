@@ -25,7 +25,7 @@ jobs:
         run: |
           export GOBIN="$RUNNER_TEMP/mamela-bin"
           toolchain="$RUNNER_TEMP/mamela-toolchain"
-          go install github.com/ieyoukan/mamela/cmd/mamela@754db117439413f91302011051f298e16671dbad
+          go install github.com/ieyoukan/mamela/cmd/mamela@8ed61ded2adca1545590602c6e17e62f860f3a15
           "$GOBIN/mamela" toolchain install --dir "$toolchain"
           printf '%s\n' "$GOBIN" >> "$GITHUB_PATH"
           printf 'MAMELA_TOOLCHAIN_DIR=%s\nEMELA_POME_CACHE=%s\n' "$toolchain" "$RUNNER_TEMP/pomes" >> "$GITHUB_ENV"
