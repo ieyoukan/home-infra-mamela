@@ -25,18 +25,16 @@ pub fn servers(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
   ]
 }
 
-pub fn agents(px: use Proxmox.NamedVms) -> List[Mamela.Node] {
-  [
-    px.named_vm(
-      "monaka",
-      member(
-        "k3s-worker-1",
-        211,
-        size: Shape(cpu: 5, memory_mib: 16384, root_gib: 128),
-        onboot: True,
-        power: Proxmox.Running,
-        ipv4: Network.SiteProfile,
-      ),
+pub fn worker(px: use Proxmox.NamedVms) -> Mamela.Node {
+  px.named_vm(
+    "monaka",
+    member(
+      "k3s-worker-1",
+      211,
+      size: Shape(cpu: 5, memory_mib: 16384, root_gib: 128),
+      onboot: True,
+      power: Proxmox.Running,
+      ipv4: Network.SiteProfile,
     ),
-  ]
+  )
 }
