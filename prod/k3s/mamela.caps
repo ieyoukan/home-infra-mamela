@@ -4,6 +4,7 @@
 # until the node's signed revision expires.
 mamela-caps/v1
 
+resource NodeAptFreeze k3s-worker-1/apt-freeze (mamelet)
 resource NodeK3sExisting k3s-server-1/k3s (mamelet)
 resource NodeK3sExisting k3s-server-2/k3s (mamelet)
 resource NodeK3sExisting k3s-server-3/k3s (mamelet)
@@ -17,6 +18,7 @@ resource ProxmoxExistingVM k3s-server-2 (proxmox)
 resource ProxmoxExistingVM k3s-server-3 (proxmox)
 resource ProxmoxExistingVM k3s-worker-1 (proxmox)
 
+operation NodeAptFreeze k3s-worker-1/apt-freeze: apt-freeze.configure
 operation NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing
 operation NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing
 operation NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing
@@ -102,6 +104,7 @@ permission observing: proxmox Datastore.Audit on /storage/{imageStorage}
 permission observing: proxmox Pool.Audit on /pool/{pool}
 permission observing: proxmox VM.Audit on /pool/{pool}
 
+action NodeAptFreeze k3s-worker-1/apt-freeze: apt-freeze.configure: apt-freeze.configure pins [libnvidia-cfg1-580=580.196.11-0ubuntu0.24.04.1, libnvidia-common-580=580.196.11-0ubuntu0.24.04.1, libnvidia-compute-580=580.196.11-0ubuntu0.24.04.1, libnvidia-gl-580=580.196.11-0ubuntu0.24.04.1, linux-modules-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-modules-nvidia-580-generic=6.8.0-163.163+1, linux-objects-nvidia-580-6.8.0-163-generic=6.8.0-163.163+1, linux-signatures-nvidia-6.8.0-163-generic=6.8.0-163.163+1, nvidia-compute-utils-580=580.196.11-0ubuntu0.24.04.1, nvidia-firmware-580-580.196.11=580.196.11-0ubuntu0.24.04.1, nvidia-headless-no-dkms-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-common-580=580.196.11-0ubuntu0.24.04.1, nvidia-kernel-source-580=580.196.11-0ubuntu0.24.04.1, nvidia-utils-580=580.196.11-0ubuntu0.24.04.1, xserver-xorg-video-nvidia-580=580.196.11-0ubuntu0.24.04.1], unattended exclusions [libnvidia-, linux-modules-nvidia-, linux-objects-nvidia-, linux-signatures-nvidia-, nvidia-, xserver-xorg-video-nvidia-] on node k3s-worker-1
 action NodeK3sExisting k3s-server-1/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-1; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 action NodeK3sExisting k3s-server-2/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-2; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 action NodeK3sExisting k3s-server-3/k3s: k3s.upgrade-existing: k3s.upgrade-existing k3s v1.37.4+k3s1 of cluster home on node k3s-server-3; only if mamela:k3s.sha256 = ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107

@@ -5,15 +5,20 @@ import Mamela
 import Proxmox
 import K3s
 import Vm
+import Nvidia
 
 fn main() {
   Mamela.run(|nodes, providers| {
     Proxmox.site(providers, Home.site(), |px| {
+      worker = Vm.worker(px)
+      with gpu = nodes.Nodes([worker], ["NodeAptFreeze"]) {
+        Nvidia.freeze(gpu, worker)
+      }
       cluster = K3s.Existing(
         name: "home",
         join: K3S_JOIN,
         servers: Vm.servers(px),
-        agents: Vm.agents(px),
+        agents: [worker],
       )
       members = List.append(cluster.servers, cluster.agents)
       with k3s = nodes.Nodes(members, ["NodeK3sExisting", "NodeK3sExistingLinks"]) {

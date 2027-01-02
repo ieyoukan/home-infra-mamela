@@ -29,7 +29,8 @@ PR を開くと、`Mamela PR review` の job summary に、分岐点からの `m
 | nginx の LXC | `prod/nginx/src/lxc.emel` で CPU・メモリ・swap・rootfs・自動起動・電源を指定 |
 | nginx のパッケージ・サービス・ファイル | `prod/nginx/src/main.emel` |
 | 102 の nginx のサイトの設定 | `prod/nginx/files/default`（書いたあと `nginx -t` で確かめ、通れば reload、通らなければ元に戻る） |
-| k3s の VM | `prod/k3s/src/vm.emel` の `server` と `agents` でコア数、メモリ、起動ディスク、自動起動、電源を指定。ディスクは拡張のみ。CPU・メモリの変更は次回起動まで保留される場合がある |
+| k3s の VM | `prod/k3s/src/vm.emel` の `server` と `worker` でコア数、メモリ、起動ディスク、自動起動、電源を指定。ディスクは拡張のみ。CPU・メモリの変更は次回起動まで保留される場合がある |
+| k3s-worker-1 の NVIDIA 更新 | `prod/k3s/src/nvidia.emel` のドライバー・カーネル別モジュールの版と自動更新の除外。[保守と PCI 取り込みの条件](docs/nvidia.md) |
 | 宣言を必須にする範囲 | 各スタックの `mamela.require.toml`。本番の Control Plane でも `[[declaration]]` を強制する。編集後は `mamela-proxmox-review prod/nginx prod/k3s prod/guests` |
 | k3s の版 | `prod/k3s/src/main.emel` の `K3s.release_pinned("…")` を変え、`mamela pin prod/k3s`（`mamela.sum`）と `mamela caps --write prod/k3s`（`mamela.caps`）を実行し、`git diff prod/k3s/mamela.caps` で版と sha256 だけが変わったことを確かめて、3 つを一緒に push。上げる順番（server を 1 台ずつ、etcd の全員が健全で直前に etcd のスナップショットを取ってから、次に agent）は K3s Pome が守る。minor は 1 つずつ上げる |
 | k3s のノードの kubectl・crictl・ctr | `prod/k3s/src/main.emel` の `K3s.existing_links(...)`（k3s を指すリンク。何も再起動しない） |
